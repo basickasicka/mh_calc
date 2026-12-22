@@ -1470,6 +1470,7 @@
 
   var state = null;
   var toastTimer = null;
+  var allowUnload = false;
 
   /* =========================================================
      Rendering
@@ -1963,9 +1964,21 @@
     /* brand logo — safe reset: reload immediately on a matching preset, ask first when edited */
     $('brandReload').addEventListener('click', function () {
       if (!activePresetKey()) {
-        if (!window.confirm('작성 중인 내용이 사라집니다. 새로고침할까요?')) return;
+        if (!window.confirm('작성 중인 내용이 사라집니다. 새로고침할까요?')) {
+          allowUnload = false;
+          return;
+        }
       }
+      allowUnload = true;
       window.location.reload();
+    });
+
+    /* beforeunload — warn on F5 / Ctrl+R / tab close only while edited (not matching a preset), unless the logo confirm just passed */
+    window.addEventListener('beforeunload', function (e) {
+      if (allowUnload) return;
+      if (activePresetKey()) return;
+      e.preventDefault();
+      e.returnValue = '';
     });
 
     /* boundary fields (input id -> state key; taskName maps to state.name) */
