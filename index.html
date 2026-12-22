@@ -830,17 +830,19 @@
     .inputs { display: block; }
     .inputs > .card { margin-bottom: 14px; }
     .result-col { position: static !important; top: auto !important; margin-top: 16px; }
+    .step-list { gap: 10px; }
     .card, .result-card, .step-card, .rework-row, .total-row, .stat, .formula-box, .oneliner-box, .bar-block, .legend, .result-hero {
       box-shadow: none !important;
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    #stepsCard { break-inside: auto; page-break-inside: auto; }
     h1, h2, .card-head, .result-head, .total-label { break-after: avoid; page-break-after: avoid; }
 
     /* Non-print controls */
     .top-nav, .presets-bar, .add-step, .step-inserter, .icon-btn, .step-actions,
     .scroll-top-btn, .mobile-bar, .toast, #copyOneLineBtn,
-    .methods, .seg { display: none !important; }
+    .methods, .seg, .mf-stat, .live-pill { display: none !important; }
     .method-guide > summary, .memo-acc > summary { display: none !important; }
     .method-guide:not([open]), .memo-acc:not([open]) { display: none !important; }
     .method-guide[open], .memo-acc[open] { padding: 0 12px; }
@@ -2070,7 +2072,7 @@
     document.addEventListener('wheel', function () {
       var el = document.activeElement;
       if (el && el.tagName === 'INPUT' && el.type === 'number') el.blur();
-    }, { passive: false });
+    }, { passive: true });
 
     /* boundary fields (input id -> state key; taskName maps to state.name) */
     var boundaryMap = {
