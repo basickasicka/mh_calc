@@ -732,16 +732,17 @@
   .page-foot { margin-top: 24px; text-align: center; font-size: 12px; color: var(--faint); word-break: keep-all; }
 
   /* =========================================================
-     Calculation basis note
+     Calculation basis note (header, qingdao day-notice tone)
      ========================================================= */
   .basis-note {
-    margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border-soft);
-    max-width: 980px; color: var(--muted); font-size: 12.5px; line-height: 1.8;
+    margin: 10px 0 0; padding: 9px 14px;
+    background-color: var(--surface-2); border-left: 3px solid var(--primary); border-radius: var(--r-sm);
+    max-width: 980px; color: var(--muted); font-size: 12.5px; line-height: 1.7;
     word-break: keep-all; overflow-wrap: anywhere;
   }
   .basis-note-title {
-    margin: 0 0 5px; font-size: 11.5px; font-weight: 700;
-    letter-spacing: 0.04em; color: var(--ink-2);
+    margin: 0 0 2px; font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.04em; color: var(--primary-ink);
   }
   .basis-note p { margin: 0; }
 
@@ -874,7 +875,7 @@
     .cell-warm input, input[readonly], input:disabled { background-color: #f5f5f5 !important; color: #111111 !important; }
     .page-foot { margin-top: 16px; color: #555555; }
     .basis-note {
-      margin-top: 18px; padding-top: 12px; border-top-color: #c9c9c9;
+      margin: 8px 0 0; padding: 7px 12px;
       color: #555555; font-size: 11.5px; line-height: 1.7;
       break-inside: avoid; page-break-inside: avoid;
     }
@@ -893,6 +894,10 @@
   <div class="page-head">
     <h1>업무 소요시간 · M/H 계산기</h1>
     <p class="sub">업무를 단계별로 쪼개 입력하면, 대기 시간을 제외한 실제 투입 시간 기준으로 월 M/H와 한 줄 산정근거를 자동 계산합니다.</p>
+    <section class="basis-note" aria-labelledby="basisNoteTitle">
+      <h2 class="basis-note-title" id="basisNoteTitle">산정 수식 근거</h2>
+      <p>본 계산기의 1회 소요시간은 TDABC(Time-Driven Activity-Based Costing) 시간 방정식을 기반으로 합니다. 업무를 기본 수행 시간(고정), 처리 물량에 비례하는 시간(변동), 예외 재작업에 따른 기댓값(수정 시간 × 발생 확률)으로 분해해 실제 투입 공수(Touch Time)를 산출합니다.</p>
+    </section>
   </div>
 
   <div class="pill-bar presets-bar" role="group" aria-label="예시 프리셋">
@@ -1113,11 +1118,6 @@
       </section>
     </aside>
   </div>
-
-  <section class="basis-note" aria-labelledby="basisNoteTitle">
-    <h2 class="basis-note-title" id="basisNoteTitle">산정 수식 근거</h2>
-    <p>본 계산기의 1회 소요시간은 TDABC(Time-Driven Activity-Based Costing) 시간 방정식을 기반으로 합니다. 업무를 기본 수행 시간(고정), 처리 물량에 비례하는 시간(변동), 예외 재작업에 따른 기댓값(수정 시간 × 발생 확률)으로 분해해 실제 투입 공수(Touch Time)를 산출합니다.</p>
-  </section>
 
   <p class="page-foot">모든 계산은 이 브라우저 안에서만 처리되며, 서버로 전송되는 데이터는 없습니다.</p>
 </main>
