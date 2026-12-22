@@ -2,7 +2,7 @@
 
 사무직 업무의 소요 시간과 **Man-Hour(M/H)** 를 산정하는 단일 페이지 계산기입니다. 외부 라이브러리 없이 순수 HTML/CSS/JavaScript로 동작하며, GitHub Pages에서 바로 사용할 수 있습니다.
 
-> 라이브: <https://basickasicka.github.io/task-time-calculator/>
+> 라이브: <https://basickasicka.github.io/mh_calc/>
 
 ## 3단 구조
 
