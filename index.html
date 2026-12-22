@@ -797,11 +797,11 @@
           <span class="num">01</span>
           <div>
             <h2>업무 기준 정의</h2>
-            <p>업무명·투입 인원·발생 주기·실행 횟수로 산정 기준을 고정하세요. 물량(건수)은 02번 표의 ‘건당 변동’ 단계에서 입력합니다.</p>
+            <p>인원과 발생 주기로 월 환산 기준을 정하세요. 처리 물량(건수)은 02번 ‘건당 변동’ 단계에서 입력합니다.</p>
           </div>
         </div>
 
-        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·시스템 연산·결재 대기 같은 대기 시간(Lead Time)은 제외하며, 기록 역추적법은 ‘대기(분)’ 입력으로 차감됩니다(포함하려면 0 입력).<br><strong>데이터 분석 팁</strong> 정기 모니터링과 돌발 원인 분석은 성격이 달라 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 두 개로 나눠 보세요.</p>
+        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·쿼리 실행·결재 대기 같은 대기 시간은 제외하세요. (기록 역추적법은 ‘대기(분)’ 칸에서 차감)<br><strong>데이터 분석 팁</strong> · 정기 모니터링과 돌발 원인 분석은 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 나눠 보세요.</p>
 
         <div class="grid cols-2 stack-sm">
           <div class="field span-2">
@@ -809,7 +809,7 @@
             <input id="taskName" type="text" placeholder="예: 데이터 조회 및 분석" maxlength="80" autocomplete="off" />
           </div>
           <div class="field">
-            <label for="headcount">투입 인원 <span class="req" aria-hidden="true">*</span> <span class="hint">협업이면 인원 합산</span></label>
+            <label for="headcount">투입 인원 <span class="req" aria-hidden="true">*</span> <span class="hint">전 과정 함께 수행하는 인원</span></label>
             <div class="input-unit" id="headcountUnit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" placeholder="1" aria-required="true" /><span>명</span></div>
             <p class="field-warn" id="headcountWarn" role="status" hidden>투입 인원이 0명이라 M/H가 0으로 계산됩니다</p>
             <p class="field-tip">단계별 참여 인원이 다르면 업무를 분리해 입력하세요</p>
@@ -817,10 +817,10 @@
           <div class="field">
             <label for="cycle">발생 주기 <span class="req" aria-hidden="true">*</span></label>
             <select id="cycle" aria-required="true">
-              <option value="day">매일 (월 20회 기준)</option>
-              <option value="week">매주 (월 4.3회 기준)</option>
-              <option value="biweek">격주 (월 2.15회 기준)</option>
-              <option value="month">매월 (월 1회 기준)</option>
+              <option value="day">매일 (월 20회)</option>
+              <option value="week">매주 (월 4.3회)</option>
+              <option value="biweek">격주 (월 2.15회)</option>
+              <option value="month">매월 (월 1회)</option>
               <option value="quarter">분기별 (월 0.33회)</option>
               <option value="year">연간 (월 0.08회)</option>
               <option value="custom">직접 입력 (월 기준)</option>
@@ -831,7 +831,7 @@
             <div class="input-unit"><input id="perCycle" type="number" inputmode="decimal" min="0" step="any" value="1" aria-required="true" /><span>회</span></div>
           </div>
           <div class="field">
-            <label for="monthlyRuns">월 총 실행 횟수 (회/월) <span class="req" id="monthlyRunsReq" aria-hidden="true" hidden>*</span> <span class="hint">일 ×20 · 주 ×4.3 · 격주 ×2.15 · 월 ×1 · 분기 ×1/3 · 연 ×1/12</span></label>
+            <label for="monthlyRuns">월 총 실행 횟수 <span class="req" id="monthlyRunsReq" aria-hidden="true" hidden>*</span> <span class="hint">발생 주기 기준 자동 환산</span></label>
             <div class="input-unit"><input id="monthlyRuns" type="number" inputmode="decimal" min="0" step="any" value="4.3" readonly /><span>회/월</span></div>
           </div>
 
@@ -861,7 +861,7 @@
           <span class="num">02</span>
           <div>
             <h2>단계별 시간 산정표</h2>
-            <p>준비 → 본 작업 → 마무리 순으로 3~5개 단계로 쪼개고, 물량에 따라 달라지는 단계는 ‘건당 변동’을 선택해 단계 안에 물량(개수)을 입력하세요.</p>
+            <p>준비 → 본 작업 → 마무리 순으로 3~5개 단계로 쪼개고, 물량에 따라 달라지는 단계는 ‘건당 변동’을 선택해 단계 안에 물량(건수)을 입력하세요.</p>
           </div>
         </div>
 
@@ -889,7 +889,7 @@
           <div class="step-row-main">
             <span class="step-no rework-no" aria-hidden="true">↻</span>
             <span class="rework-badge">수정</span>
-            <strong class="rework-title">수정 (Rework) — 기대 수정 시간</strong>
+            <strong class="rework-title">기대 수정 시간 (Rework)</strong>
             <input type="text" class="note-input" id="reworkNote" placeholder="비고 (예: 추가 조건 재조회·보완)" maxlength="80" aria-label="수정 비고" autocomplete="off" />
           </div>
           <div class="step-row-sub">
@@ -912,8 +912,7 @@
             </div>
           </div>
           <p class="field-warn" id="reworkProbWarn" role="status" hidden>발생 확률은 0~100% 범위만 적용됩니다 (100%로 계산됨)</p>
-          <p class="hint-line">수정이 발생할 확률(%) × 평균 수정 시간(분)을 기본 시간에 자동 합산합니다. 예: 20분 × 50% = 10분</p>
-          <p class="hint-line">건당 반복되는 수정은 각 단계 단위 시간에 포함하세요</p>
+          <p class="hint-line">회당 발생하는 재조회·보완 시간만 입력하세요(평균 시간 × 확률 자동 합산). 건당 반복 수정은 각 단계 시간에 포함합니다.</p>
         </article>
 
         <!-- 합계 -->
@@ -1025,10 +1024,10 @@
   var CATS = { prep: '준비', main: '본 작업', wrap: '마무리' };
   var METHODS = { direct: '직접 입력', repeat: '반복 실측법', trace: '기록 역추적법', pert: '3점 추정법' };
   var CYCLE_PRESETS = {
-    day: { label: '매일 (월 20회 기준)', short: '매일', runs: 20 },
-    week: { label: '매주 (월 4.3회 기준)', short: '매주', runs: 4.3 },
-    biweek: { label: '격주 (월 2.15회 기준)', short: '격주', runs: 2.15 },
-    month: { label: '매월 (월 1회 기준)', short: '매월', runs: 1 },
+    day: { label: '매일 (월 20회)', short: '매일', runs: 20 },
+    week: { label: '매주 (월 4.3회)', short: '매주', runs: 4.3 },
+    biweek: { label: '격주 (월 2.15회)', short: '격주', runs: 2.15 },
+    month: { label: '매월 (월 1회)', short: '매월', runs: 1 },
     quarter: { label: '분기별 (월 0.33회)', short: '분기별', runs: 1 / 3 },
     year: { label: '연간 (월 0.08회)', short: '연간', runs: 1 / 12 },
     custom: { label: '직접 입력 (월 기준)', short: '직접 입력', runs: null }
@@ -1487,7 +1486,7 @@
     direct: '<strong>직접 입력</strong> · 이미 아는 소요 시간을 분(min) 단위로 바로 입력',
     repeat: '<strong>반복 실측법</strong> · 3~5회 측정값을 쉼표로 입력 → 편차가 적으면 평균, 변수가 잦으면 중앙값(Median)',
     trace: '<strong>기록 역추적법</strong> · 시작~종료 시각에서 대기 시간(분)을 뺀 실제 투입 시간',
-    pert: '<strong>3점 추정</strong> · 최단(O)·보통(M)·최장(P) 가중평균 = (O + 4M + P) ÷ 6'
+    pert: '<strong>3점 추정법</strong> · 최단(O)·보통(M)·최장(P) 가중평균 = (O + 4M + P) ÷ 6'
   };
 
   function methodHintHTML(method) {
@@ -1549,7 +1548,7 @@
       h.push('<div class="field mf-f"><label for="p-' + id + '">최장 (P)' + REQ + '</label><div class="input-unit"><input id="p-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="p" data-id="' + id + '" value="' + esc(s.p) + '" placeholder="분" aria-required="true" /><span>분</span></div></div>');
     }
     if (isVar) {
-      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (개수)' + REQ + '</label><div class="input-unit" data-vol-unit><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 5" aria-required="true" /><span>건</span></div></div>');
+      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (건수)' + REQ + '</label><div class="input-unit" data-vol-unit><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 5" aria-required="true" /><span>건</span></div></div>');
     }
     h.push('</div>');
 
