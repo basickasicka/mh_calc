@@ -950,7 +950,16 @@
           </div>
         </div>
 
-        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·쿼리 실행·결재 대기 같은 대기 시간은 제외하세요. (기록 역추적법은 ‘대기(분)’ 칸에서 차감)<br><strong>데이터 분석 팁</strong> · 정기 모니터링과 돌발 원인 분석은 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 나눠 보세요.</p>
+        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·장시간 쿼리 실행·결재 대기 같은 대기 시간은 제외하세요. (기록 역추적법은 ‘대기(분)’ 칸에서 차감)<br><strong>데이터 분석 팁</strong> · 정기 모니터링과 돌발 원인 분석은 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 나눠 보세요.</p>
+
+        <details class="method-guide" id="waitGuide">
+          <summary>대기 시간 포함·제외 기준 보기</summary>
+          <ul class="mg-list">
+            <li><strong>판단 기준</strong> — “기다리는 동안 다른 업무로 전환할 수 있는가?”</li>
+            <li><strong>제외 (대기 차감)</strong> — 결재·타 부서 회신 대기, 10분 이상 걸어 두고 메일·다른 분석을 할 수 있는 대용량 쿼리 실행, 작업 중간의 회의·식사 등 공백 시간</li>
+            <li><strong>포함 (업무 시간 반영)</strong> — 3~5분 이내의 잦은 로딩·연산 대기처럼 화면에 묶여 다른 일로 넘어가기 애매한 시간</li>
+          </ul>
+        </details>
 
         <div class="grid cols-2 stack-sm">
           <div class="field span-2">
