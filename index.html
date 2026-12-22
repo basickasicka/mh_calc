@@ -1,0 +1,1996 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>업무 소요시간 · M/H 계산기</title>
+<meta name="description" content="사무직 업무의 소요시간과 Man-Hour(M/H)를 산정하는 계산기. 업무 경계 설정, 단계별 시간 산정표, 고정·변동 분리, 3점 추정, 기록 역추적, 반복 실측, 수정(Rework) 반영." />
+<meta name="theme-color" content="#f2f5fb" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0a1020" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232f6bed'/%3E%3Cpath d='M18 36l10 10 18-24' fill='none' stroke='white' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('ttc:v2:theme');
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+  /* =========================================================
+     Design tokens — Light
+     ========================================================= */
+  :root {
+    color-scheme: light;
+    --bg: #f2f5fb;
+    --glow-1: rgba(47, 107, 237, 0.10);
+    --glow-2: rgba(124, 58, 237, 0.07);
+    --surface: #ffffff;
+    --surface-2: #f7f9fc;
+    --surface-3: #edf1f8;
+    --border: #e2e8f1;
+    --border-strong: #cdd5e3;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --muted: #64748b;
+    --faint: #94a3b8;
+    --primary: #2f6bed;
+    --primary-hover: #2459c9;
+    --primary-soft: #e9f0ff;
+    --primary-ink: #1d4ed8;
+    --on-primary: #ffffff;
+    --focus-ring: rgba(47, 107, 237, 0.22);
+    --fixed: #2f6bed;
+    --variable: #7c3aed;
+    --rework: #d97706;
+    --prep: #b45309;
+    --prep-soft: #fef3c7;
+    --main: #1d4ed8;
+    --main-soft: #dbe7ff;
+    --wrap: #047857;
+    --wrap-soft: #d1fae5;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --input-tint: #eef5ff;
+    --input-border: #c2d7f8;
+    --warm-tint: #fff7e3;
+    --warm-border: #ecd49b;
+    --calc-tint: #eef1f6;
+    --calc-border: #dbe1ea;
+    --bar-track: #e8edf5;
+    --code-bg: #f1f5fb;
+    --toast-bg: #0f172a;
+    --toast-ink: #f8fafc;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 28px rgba(15, 23, 42, 0.06);
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  }
+
+  /* =========================================================
+     Design tokens — Dark (explicit toggle)
+     ========================================================= */
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a1020;
+    --glow-1: rgba(107, 155, 255, 0.10);
+    --glow-2: rgba(167, 139, 250, 0.08);
+    --surface: #111a2e;
+    --surface-2: #0e1729;
+    --surface-3: #1a2540;
+    --border: #223050;
+    --border-strong: #31446b;
+    --ink: #eff4ff;
+    --ink-2: #c9d5ea;
+    --muted: #93a3bf;
+    --faint: #66789a;
+    --primary: #6b9bff;
+    --primary-hover: #8bb1ff;
+    --primary-soft: rgba(107, 155, 255, 0.14);
+    --primary-ink: #b7ceff;
+    --on-primary: #0a1020;
+    --focus-ring: rgba(107, 155, 255, 0.35);
+    --fixed: #6b9bff;
+    --variable: #a78bfa;
+    --rework: #fbbf24;
+    --prep: #fbbf24;
+    --prep-soft: rgba(251, 191, 36, 0.14);
+    --main: #8bb1ff;
+    --main-soft: rgba(107, 155, 255, 0.16);
+    --wrap: #34d399;
+    --wrap-soft: rgba(52, 211, 153, 0.14);
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.16);
+    --input-tint: rgba(107, 155, 255, 0.10);
+    --input-border: rgba(107, 155, 255, 0.32);
+    --warm-tint: rgba(251, 191, 36, 0.10);
+    --warm-border: rgba(251, 191, 36, 0.34);
+    --calc-tint: rgba(255, 255, 255, 0.055);
+    --calc-border: rgba(255, 255, 255, 0.09);
+    --bar-track: #1a2540;
+    --code-bg: #0d1527;
+    --toast-bg: #e2ebff;
+    --toast-ink: #0f172a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+
+  /* =========================================================
+     Design tokens — Dark (system)
+     ========================================================= */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+      --bg: #0a1020;
+      --glow-1: rgba(107, 155, 255, 0.10);
+      --glow-2: rgba(167, 139, 250, 0.08);
+      --surface: #111a2e;
+      --surface-2: #0e1729;
+      --surface-3: #1a2540;
+      --border: #223050;
+      --border-strong: #31446b;
+      --ink: #eff4ff;
+      --ink-2: #c9d5ea;
+      --muted: #93a3bf;
+      --faint: #66789a;
+      --primary: #6b9bff;
+      --primary-hover: #8bb1ff;
+      --primary-soft: rgba(107, 155, 255, 0.14);
+      --primary-ink: #b7ceff;
+      --on-primary: #0a1020;
+      --focus-ring: rgba(107, 155, 255, 0.35);
+      --fixed: #6b9bff;
+      --variable: #a78bfa;
+      --rework: #fbbf24;
+      --prep: #fbbf24;
+      --prep-soft: rgba(251, 191, 36, 0.14);
+      --main: #8bb1ff;
+      --main-soft: rgba(107, 155, 255, 0.16);
+      --wrap: #34d399;
+      --wrap-soft: rgba(52, 211, 153, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --input-tint: rgba(107, 155, 255, 0.10);
+      --input-border: rgba(107, 155, 255, 0.32);
+      --warm-tint: rgba(251, 191, 36, 0.10);
+      --warm-border: rgba(251, 191, 36, 0.34);
+      --calc-tint: rgba(255, 255, 255, 0.055);
+      --calc-border: rgba(255, 255, 255, 0.09);
+      --bar-track: #1a2540;
+      --code-bg: #0d1527;
+      --toast-bg: #e2ebff;
+      --toast-ink: #0f172a;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  /* =========================================================
+     Base
+     ========================================================= */
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink);
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(900px 420px at 8% -8%, var(--glow-1), transparent 65%),
+      radial-gradient(800px 420px at 100% 0%, var(--glow-2), transparent 60%);
+    background-repeat: no-repeat;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+  button, input, select { font-family: inherit; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--focus-ring); }
+  input:focus-visible, select:focus-visible { outline: none; }
+
+  .page { max-width: 1240px; margin: 0 auto; padding: 28px 24px 56px; }
+
+  /* =========================================================
+     Header
+     ========================================================= */
+  .page-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 18px; }
+  .eyebrow { margin: 0 0 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); }
+  h1 { margin: 0; font-size: 30px; line-height: 1.22; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin: 8px 0 0; color: var(--muted); font-size: 14px; max-width: 720px; word-break: keep-all; }
+  .theme-btn {
+    flex: none; width: 42px; height: 42px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; box-shadow: var(--shadow-sm);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  }
+  .theme-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .theme-btn:active { transform: scale(0.96); }
+
+  /* =========================================================
+     Buttons & presets
+     ========================================================= */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 40px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-2);
+    font-size: 13.5px; font-weight: 650; line-height: 1; cursor: pointer; white-space: nowrap;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn.small { height: 32px; padding: 0 10px; font-size: 12.5px; border-radius: 8px; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: var(--surface); }
+
+  .presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; }
+  .presets-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-right: 4px; }
+  .preset-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 36px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink-2);
+    font-size: 13px; font-weight: 650; cursor: pointer; box-shadow: var(--shadow-sm);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+  .preset-btn:hover { border-color: var(--primary); color: var(--primary-ink); background: var(--primary-soft); }
+  .preset-btn.ghost { border-style: dashed; box-shadow: none; background: transparent; color: var(--muted); }
+
+  /* =========================================================
+     Layout (desktop 2-col / mobile 1-col)
+     ========================================================= */
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 388px; gap: 22px; align-items: start; }
+  .inputs { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .result-col { position: sticky; top: 18px; min-width: 0; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 22px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+  .card-head .num, .result-head .num {
+    flex: none; width: 36px; height: 36px; border-radius: 11px;
+    background: var(--primary-soft); color: var(--primary-ink);
+    font-size: 12.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+    letter-spacing: 0.02em;
+  }
+  .card-head h2 { margin: 0; font-size: 16.5px; font-weight: 750; letter-spacing: -0.01em; }
+  .card-head p { margin: 3px 0 0; font-size: 13px; color: var(--muted); line-height: 1.45; word-break: keep-all; }
+
+  /* =========================================================
+     Form controls
+     ========================================================= */
+  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .field label, .mini-label { font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+  .hint { font-weight: 500; color: var(--faint); font-size: 11.5px; }
+  input[type="text"], input[type="number"], input[type="time"], select {
+    width: 100%; height: 42px; padding: 0 12px;
+    border: 1px solid var(--border-strong); border-radius: 10px;
+    background-color: var(--surface-2); color: var(--ink);
+    font-size: 14.5px; transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  }
+  input::placeholder { color: var(--faint); opacity: 1; }
+  input:hover, select:hover { border-color: var(--faint); }
+  select {
+    appearance: none; -webkit-appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 11px center;
+  }
+  .input-unit { position: relative; display: flex; align-items: center; min-width: 0; }
+  .input-unit input { padding-right: 38px; }
+  .input-unit > span { position: absolute; right: 12px; font-size: 12.5px; color: var(--muted); pointer-events: none; white-space: nowrap; }
+
+  .grid { display: grid; gap: 12px; }
+  .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .span-2 { grid-column: 1 / -1; }
+  @media (max-width: 560px) {
+    .cols-2.stack-sm { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .check-row {
+    display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; padding: 12px 14px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; cursor: pointer;
+  }
+  .check-row input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--primary); flex: none; cursor: pointer; }
+  .check-row strong { font-size: 13.5px; font-weight: 700; }
+  .check-row .hint { display: block; margin-top: 2px; font-size: 12px; line-height: 1.5; word-break: keep-all; }
+
+  /* =========================================================
+     Time table — step rows
+     ========================================================= */
+  .cell-legend { display: flex; flex-wrap: wrap; gap: 12px; margin: -4px 0 12px; font-size: 11.5px; color: var(--muted); }
+  .cell-legend .sw { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .cell-legend .sw::before { content: ""; width: 12px; height: 12px; border-radius: 4px; border: 1px solid var(--input-border); background: var(--input-tint); }
+  .cell-legend .sw.warm::before { border-color: var(--warm-border); background: var(--warm-tint); }
+  .cell-legend .sw.calc::before { border-color: var(--calc-border); background: var(--calc-tint); }
+
+  .step-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .step-card, .rework-row {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 9px;
+    border-left: 4px solid var(--main); min-width: 0;
+  }
+  .step-card.cat-prep { border-left-color: var(--prep); }
+  .step-card.cat-main { border-left-color: var(--main); }
+  .step-card.cat-wrap { border-left-color: var(--wrap); }
+  .rework-row { border-left-color: var(--rework); background: var(--surface-2); margin-top: 12px; }
+
+  .step-row-main { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .step-no { font-size: 12.5px; font-weight: 800; color: var(--muted); min-width: 18px; text-align: center; flex: none; }
+  .rework-no { color: var(--rework); font-size: 14px; }
+
+  .cat-select {
+    width: auto; height: 34px; padding: 0 28px 0 10px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 700; border: 1px solid transparent;
+    background-color: var(--surface-3); flex: none;
+  }
+  .step-card.cat-prep .cat-select { background-color: var(--prep-soft); color: var(--prep); }
+  .step-card.cat-main .cat-select { background-color: var(--main-soft); color: var(--main); }
+  .step-card.cat-wrap .cat-select { background-color: var(--wrap-soft); color: var(--wrap); }
+
+  .seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 9px; background: var(--surface-3); flex: none; }
+  .seg button {
+    border: 0; background: transparent; padding: 0 9px; height: 28px; border-radius: 7px;
+    font-size: 12.5px; font-weight: 650; color: var(--muted); cursor: pointer; white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button.on { background: var(--surface); box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+  .type-seg button.on.fixed { color: var(--fixed); }
+  .type-seg button.on.variable { color: var(--variable); }
+  .stat-seg button.on { color: var(--primary-ink); }
+
+  .step-card input[type="text"],
+  .step-card input[type="number"],
+  .step-card input[type="time"],
+  .step-card select.cat-select {
+    height: 36px; font-size: 13.5px;
+  }
+  .step-card input[type="text"],
+  .step-card input[type="number"],
+  .step-card input[type="time"] {
+    background-color: var(--input-tint); border-color: var(--input-border);
+  }
+  .step-card select.cat-select { border-color: transparent; }
+
+  .step-name-input { flex: 1.2 1 150px; min-width: 0; font-weight: 650; }
+  .note-input { flex: 1 1 130px; min-width: 0; }
+  .step-row-main .icon-btn { margin-left: 0; }
+
+  .icon-btn {
+    width: 32px; height: 32px; flex: none; margin-left: auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .icon-btn:hover { background: var(--danger-soft); color: var(--danger); }
+
+  .step-row-sub { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+
+  .methods { display: flex; flex-wrap: wrap; gap: 5px; flex: 0 1 auto; align-items: center; }
+  .method-chip {
+    height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border-strong);
+    background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 650; cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease; white-space: nowrap;
+  }
+  .method-chip:hover { color: var(--ink); border-color: var(--faint); }
+  .method-chip.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-ink); }
+
+  .mf { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; flex: 1 1 210px; min-width: 0; }
+  .mf .field { gap: 4px; }
+  .mf .field label, .mf .mini-label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .mf-f { flex: 1 1 86px; min-width: 0; }
+  .mf-direct { flex: 0 1 150px; }
+  .mf-samples { flex: 1 1 150px; }
+  .mf-stat { flex: none; }
+
+  .subtotal-cell {
+    flex: none; margin-left: auto; display: inline-flex; flex-direction: column; align-items: flex-end;
+    min-width: 132px; padding: 6px 12px; border-radius: 11px;
+    border: 1px solid var(--calc-border); background: var(--calc-tint);
+    font-variant-numeric: tabular-nums;
+  }
+  .st-label { font-size: 10.5px; font-weight: 700; color: var(--muted); letter-spacing: 0.02em; }
+  .st-val { display: inline-flex; align-items: baseline; gap: 2px; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+  .st-val strong { font-size: 17px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  .st-h { font-size: 11.5px; font-weight: 650; color: var(--muted); }
+
+  .step-detail { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .step-detail.warn { color: var(--rework); }
+
+  .rework-badge {
+    flex: none; padding: 4px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 750;
+    background: var(--prep-soft); color: var(--prep);
+  }
+  .rework-title { font-size: 13px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .rework-mf { flex: 1 1 auto; align-items: flex-end; }
+  .rework-f { flex: 0 1 122px; }
+  .rework-mf .op { font-size: 15px; font-weight: 700; color: var(--muted); padding-bottom: 8px; line-height: 1; }
+  .cell-warm input { background-color: var(--warm-tint) !important; border-color: var(--warm-border) !important; }
+  .rework-calc { margin-left: 0; }
+  .rework-row .hint-line { margin: 0; }
+
+  .hint-line { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+  .mt-12 { margin-top: 12px; }
+
+  .add-step {
+    margin-top: 12px; width: 100%; height: 44px;
+    border-style: dashed; background: transparent; color: var(--muted);
+  }
+  .add-step:hover { color: var(--primary-ink); border-color: var(--primary); background: var(--primary-soft); }
+  .empty-steps {
+    padding: 20px; text-align: center; color: var(--muted); font-size: 13.5px;
+    background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 12px;
+  }
+
+  .total-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+    background: var(--primary-soft); border: 1px solid transparent;
+  }
+  .total-label { display: flex; flex-direction: column; gap: 1px; }
+  .total-label span { font-size: 14px; font-weight: 750; color: var(--primary-ink); }
+  .total-label small { font-size: 11.5px; color: var(--muted); }
+  .total-cells { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .total-pill {
+    display: inline-flex; align-items: baseline; gap: 3px; padding: 6px 12px; border-radius: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    font-size: 12.5px; font-weight: 650; color: var(--ink-2); font-variant-numeric: tabular-nums;
+  }
+  .total-pill strong { font-size: 20px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; }
+  .total-pill.hours strong { color: var(--primary-ink); }
+
+  /* =========================================================
+     Result card
+     ========================================================= */
+  .result-card { padding: 22px; }
+  .result-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .result-head-title { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+  .result-head h2 { margin: 0; font-size: 16.5px; font-weight: 750; letter-spacing: -0.01em; }
+  .result-task { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); word-break: break-word; }
+  .live-pill {
+    flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 999px;
+    background: var(--wrap-soft); color: var(--wrap); font-size: 11.5px; font-weight: 700;
+  }
+  .live-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  .result-hero {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+    padding: 15px 16px; margin-bottom: 10px;
+  }
+  .result-label { font-size: 12.5px; font-weight: 650; color: var(--muted); }
+  .result-big {
+    display: flex; align-items: baseline; gap: 4px; margin-top: 2px;
+    font-size: 46px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .result-big .unit { font-size: 18px; font-weight: 700; color: var(--muted); letter-spacing: 0; }
+  .result-hours { margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--primary-ink); font-variant-numeric: tabular-nums; }
+
+  .mh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-width: 0; }
+  .stat.accent { background: var(--primary-soft); border-color: transparent; }
+  .stat-label { font-size: 11.5px; font-weight: 650; color: var(--muted); line-height: 1.35; }
+  .stat-val {
+    margin-top: 2px; font-size: 25px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink);
+    font-variant-numeric: tabular-nums; line-height: 1.2;
+  }
+  .stat.accent .stat-val { color: var(--primary-ink); }
+  .stat-val .unit { font-size: 12px; font-weight: 650; color: var(--muted); margin-left: 3px; letter-spacing: 0; }
+  .stat-sub { margin-top: 2px; font-size: 11.5px; color: var(--muted); line-height: 1.4; font-variant-numeric: tabular-nums; }
+
+  .bar-block { margin-bottom: 14px; }
+  .bar { display: flex; height: 12px; border-radius: 999px; overflow: hidden; background: var(--bar-track); }
+  .bar-seg { height: 100%; width: 0; transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .bar-seg.zero { display: none; }
+  .bar-seg.tiny { min-width: 4px; }
+  .bar-seg.fixed { background: var(--fixed); }
+  .bar-seg.variable { background: var(--variable); }
+  .bar-seg.rework { background: var(--rework); }
+  .legend { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .legend li { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .dot-line { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 650; color: var(--muted); white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .dot.fixed { background: var(--fixed); }
+  .dot.variable { background: var(--variable); }
+  .dot.rework { background: var(--rework); }
+  .legend-val { font-size: 13px; font-weight: 750; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .legend-pct { font-size: 11px; color: var(--muted); }
+
+  .formula-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; margin-bottom: 12px; }
+  .formula-label { font-size: 11px; font-weight: 700; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 3px; }
+  .formula { font-size: 12.5px; font-weight: 600; color: var(--ink-2); line-height: 1.55; font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+  .formula-notes { margin-top: 4px; font-size: 11.5px; color: var(--muted); line-height: 1.55; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+  .oneliner-box { border: 1px solid var(--input-border); background: var(--input-tint); border-radius: 12px; padding: 11px 12px; margin-bottom: 12px; }
+  .oneliner-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .oneliner-title { font-size: 11.5px; font-weight: 750; color: var(--primary-ink); letter-spacing: 0.01em; }
+  .oneliner-text { font-size: 12.5px; font-weight: 550; color: var(--ink-2); line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
+
+  .cat-split { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .cat-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-weight: 650; font-size: 11.5px; }
+  .cat-chip.prep { background: var(--prep-soft); color: var(--prep); }
+  .cat-chip.main { background: var(--main-soft); color: var(--main); }
+  .cat-chip.wrap { background: var(--wrap-soft); color: var(--wrap); }
+  .result-meta { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: 11.5px; color: var(--muted); line-height: 1.5; word-break: keep-all; }
+
+  /* =========================================================
+     Save / export
+     ========================================================= */
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .saved-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; }
+  .saved-head h3 { margin: 0; font-size: 13.5px; font-weight: 750; }
+  .count {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
+    padding: 0 6px; border-radius: 999px; background: var(--surface-3); color: var(--muted); font-size: 11.5px; font-weight: 700;
+  }
+  .saved-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .saved-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 11px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .saved-item.current { border-color: var(--primary); }
+  .saved-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 190px; }
+  .saved-info strong { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+  .saved-meta { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .saved-time { font-size: 11px; color: var(--faint); }
+  .saved-actions { display: flex; gap: 6px; flex: none; }
+  .saved-empty { padding: 14px; text-align: center; font-size: 12.5px; color: var(--muted); background: var(--surface-2); border: 1px dashed var(--border-strong); border-radius: 12px; }
+
+  /* =========================================================
+     Mobile summary bar + toast + footer
+     ========================================================= */
+  .mobile-bar { display: none; }
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px); z-index: 60;
+    padding: 10px 16px; border-radius: 999px; background: var(--toast-bg); color: var(--toast-ink);
+    font-size: 13px; font-weight: 650; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: calc(100vw - 32px); text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .page-foot { margin-top: 22px; text-align: center; font-size: 11.5px; color: var(--faint); word-break: keep-all; }
+
+  @media (max-width: 1040px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .result-col { position: static; }
+    body { padding-bottom: 96px; }
+    .mobile-bar {
+      position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 10px 9px 16px; border-radius: 16px;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+      cursor: pointer; text-align: left; font-size: 13px; color: inherit;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .mobile-bar.hidden { transform: translateY(130%); opacity: 0; pointer-events: none; }
+    .mb-main { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+    .mb-label { font-size: 11px; font-weight: 650; color: var(--muted); }
+    .mb-total { font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .mb-hours { font-size: 12.5px; font-weight: 700; color: var(--primary-ink); }
+    .mb-monthly { font-size: 11.5px; color: var(--muted); white-space: nowrap; }
+    .mb-monthly strong { color: var(--ink); font-size: 12.5px; }
+    .mb-go { flex: none; height: 34px; padding: 0 12px; font-size: 12.5px; border-radius: 10px; pointer-events: none; }
+    .toast { bottom: 88px; }
+  }
+
+  @media (max-width: 620px) {
+    .page { padding: 20px 14px 36px; }
+    .card { padding: 16px; border-radius: 18px; }
+    h1 { font-size: 24px; }
+    .sub { font-size: 13px; }
+    .result-big { font-size: 40px; }
+    .card-head .num, .result-head .num { width: 32px; height: 32px; border-radius: 10px; font-size: 12px; }
+    .step-card, .rework-row { padding: 11px 11px 9px; }
+    .subtotal-cell { min-width: 108px; padding: 5px 10px; }
+    .mf-direct { flex: 1 1 120px; }
+    .rework-f { flex: 1 1 100px; }
+    .stat-val { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Work Time · M/H Calculator</p>
+      <h1>업무 소요시간 · M/H 계산기</h1>
+      <p class="sub">경계 설정 · 단계 분해 · 고정/변동 분리 — 실제 투입 시간(Touch Time) 기준으로 업무 소요시간과 Man-Hour(M/H)를 계산합니다.</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeToggle" aria-label="테마 전환"></button>
+  </header>
+
+  <div class="presets" role="group" aria-label="예시 프리셋">
+    <span class="presets-label">프리셋</span>
+    <button type="button" class="preset-btn" data-preset="weekly">주간 보고서 예시</button>
+    <button type="button" class="preset-btn" data-preset="variable">물량 변동 업무 예시</button>
+    <button type="button" class="preset-btn ghost" data-preset="blank">빈 양식 시작</button>
+  </div>
+
+  <div class="layout">
+    <div class="inputs">
+
+      <!-- 01 업무 기준 정의 -->
+      <section class="card" id="boundaryCard">
+        <div class="card-head">
+          <span class="num">01</span>
+          <div>
+            <h2>업무 기준 정의</h2>
+            <p>업무명·기준 숙련도·투입 인원·발생 주기로 산정 기준을 먼저 고정하세요. 시작점과 종료점을 못 박아야 계산 범위가 흔들리지 않습니다.</p>
+          </div>
+        </div>
+
+        <div class="grid cols-2 stack-sm">
+          <div class="field span-2">
+            <label for="taskName">업무명</label>
+            <input id="taskName" type="text" placeholder="예: 주간 실적 보고서 작성" maxlength="80" autocomplete="off" />
+          </div>
+          <div class="field span-2">
+            <label for="skill">기준 숙련도</label>
+            <input id="skill" type="text" placeholder="예: 평균 숙련자 (직무 2~3년 차)" maxlength="80" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="headcount">투입 인원 <span class="hint">협업이면 인원 합산</span></label>
+            <div class="input-unit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" /><span>명</span></div>
+          </div>
+          <div class="field">
+            <label for="volume">처리 건수 <span class="hint">건당 변동 단계에 곱함</span></label>
+            <div class="input-unit"><input id="volume" type="number" inputmode="decimal" min="0" step="any" value="1" /><span>건</span></div>
+          </div>
+          <div class="field">
+            <label for="cycle">발생 주기</label>
+            <select id="cycle">
+              <option value="day">일 1회 (월 20회)</option>
+              <option value="week">주 1회 (월 4.3회)</option>
+              <option value="biweek">격주 1회 (월 2.15회)</option>
+              <option value="month">월 1회 (월 1회)</option>
+              <option value="custom">직접 입력</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="monthlyRuns">월 발생 빈도 <span class="hint">자동 연동 · 직접 수정 가능</span></label>
+            <div class="input-unit"><input id="monthlyRuns" type="number" inputmode="decimal" min="0" step="any" value="4.3" /><span>회/월</span></div>
+          </div>
+          <div class="field">
+            <label for="startPoint">시작점 <span class="hint">어디서 시작?</span></label>
+            <input id="startPoint" type="text" placeholder="예: 월요일 오전, 지난주 실적 데이터 추출 시작" maxlength="120" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="endPoint">종료점 <span class="hint">어디서 끝?</span></label>
+            <input id="endPoint" type="text" placeholder="예: 팀장·팀원에게 보고서 공유 완료" maxlength="120" autocomplete="off" />
+          </div>
+        </div>
+
+        <label class="check-row">
+          <input type="checkbox" id="excludeWait" checked />
+          <span>
+            <strong>대기 시간(Lead Time) 제외</strong>
+            <span class="hint">타 부서 회신 · 시스템 연산 · 결재 대기처럼 손을 대지 않는 시간은 빼고 실제 처리 시간(Touch Time)만 계산합니다. 기록 역추적법의 대기 시간 차감에도 적용됩니다.</span>
+          </span>
+        </label>
+      </section>
+
+      <!-- 02 단계별 시간 산정표 -->
+      <section class="card" id="stepsCard">
+        <div class="card-head">
+          <span class="num">02</span>
+          <div>
+            <h2>단계별 시간 산정표</h2>
+            <p>준비 → 본 작업 → 마무리 순으로 3~5개 단계로 쪼개고, 물량에 따라 달라지는 단계는 “건당 변동”으로 표시하세요.</p>
+          </div>
+        </div>
+
+        <div class="cell-legend" aria-hidden="true">
+          <span class="sw">입력 칸</span>
+          <span class="sw warm">수정 입력 칸</span>
+          <span class="sw calc">자동 계산 칸</span>
+        </div>
+
+        <div id="stepList" class="step-list"></div>
+        <button type="button" class="btn add-step" id="addStepBtn">＋ 단계 추가</button>
+
+        <!-- 수정(Rework) 행: 합계 바로 위 -->
+        <article class="rework-row" id="reworkRow">
+          <div class="step-row-main">
+            <span class="step-no rework-no" aria-hidden="true">↻</span>
+            <span class="rework-badge">수정</span>
+            <strong class="rework-title">수정 (Rework) — 기대 수정 시간</strong>
+            <input type="text" class="note-input" id="reworkNote" placeholder="비고 (예: 피드백 반영)" maxlength="80" aria-label="수정 비고" autocomplete="off" />
+          </div>
+          <div class="step-row-sub">
+            <div class="mf rework-mf">
+              <div class="field rework-f">
+                <label for="reworkMin">평균 수정 시간</label>
+                <div class="input-unit cell-warm"><input id="reworkMin" type="number" inputmode="decimal" min="0" step="any" value="0" /><span>분</span></div>
+              </div>
+              <span class="op" aria-hidden="true">×</span>
+              <div class="field rework-f">
+                <label for="reworkProb">발생 확률</label>
+                <div class="input-unit cell-warm"><input id="reworkProb" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" /><span>%</span></div>
+              </div>
+              <span class="op" aria-hidden="true">=</span>
+              <div class="subtotal-cell cell-calc rework-calc" aria-label="기대 수정 시간">
+                <span class="st-label">기대 수정</span>
+                <span class="st-val"><strong id="reworkMinOut">0</strong><span>분</span></span>
+                <span class="st-h" id="reworkHOut">0.00h</span>
+              </div>
+            </div>
+          </div>
+          <p class="hint-line">수정이 발생할 확률(%) × 평균 수정 시간(분)을 기본 시간에 자동 합산합니다. 예: 20분 × 50% = 10분</p>
+        </article>
+
+        <!-- 합계 -->
+        <div class="total-row" id="totalRow">
+          <div class="total-label">
+            <span>합계</span>
+            <small>1건 기준 · 고정 + 변동 × 처리 건수 + 기대 수정</small>
+          </div>
+          <div class="total-cells">
+            <span class="total-pill cell-calc"><strong id="sumMin">0</strong>분</span>
+            <span class="total-pill cell-calc hours"><strong id="sumHours">0.00</strong>h</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 저장 · 내보내기 -->
+      <section class="card" id="saveCard">
+        <div class="card-head">
+          <span class="num" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="M7 11l5 5 5-5" /><path d="M4 20h16" /></svg>
+          </span>
+          <div>
+            <h2>저장 · 내보내기</h2>
+            <p>입력 내용은 이 브라우저(localStorage)에 자동 저장됩니다. 여러 업무를 보관·불러오기 하거나 보고서용 요약·CSV로 내보내세요.</p>
+          </div>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn primary" id="saveTaskBtn">현재 업무 저장</button>
+          <button type="button" class="btn" id="copyMdBtn">전체 요약 복사</button>
+          <button type="button" class="btn" id="downloadCsvBtn">CSV 다운로드</button>
+        </div>
+        <p class="hint-line mt-12">전체 요약은 마크다운 형식으로 복사됩니다. 같은 이름의 업무가 이미 저장되어 있으면 덮어씁니다. CSV는 UTF-8 BOM 포함(엑셀 호환)이며 맨 왼쪽 열이 <strong>업무명</strong>이라 여러 업무를 한 시트에 세로로 쌓아 피벗테이블로 집계하기 좋습니다.</p>
+        <div class="saved-head"><h3>저장된 업무</h3><span class="count" id="savedCount">0</span></div>
+        <ul class="saved-list" id="savedList"></ul>
+      </section>
+
+    </div>
+
+    <!-- 03 M/H 자동 환산 -->
+    <aside class="result-col">
+      <section class="card result-card" id="resultCard">
+        <div class="result-head">
+          <div class="result-head-title">
+            <span class="num">03</span>
+            <div>
+              <h2>M/H 자동 환산</h2>
+              <p class="result-task" id="resultTask">주간 실적 보고서 작성</p>
+            </div>
+          </div>
+          <span class="live-pill"><span class="live-dot"></span>실시간</span>
+        </div>
+
+        <div class="result-hero">
+          <div class="result-label">1건당 총 소요 시간 <span class="hint">· 1회 실행 기준</span></div>
+          <div class="result-big"><span id="totalMin">140</span><span class="unit">분</span></div>
+          <div class="result-hours"><span id="totalHours">2.33</span> h</div>
+        </div>
+
+        <div class="mh-grid">
+          <div class="stat">
+            <div class="stat-label">1건당 Man-Hour (M/H)</div>
+            <div class="stat-val"><span id="mhPerVal">2.33</span></div>
+            <div class="stat-sub" id="mhPerSub">2.33h × 1명</div>
+          </div>
+          <div class="stat accent">
+            <div class="stat-label">월 총 Man-Hour (M/H)</div>
+            <div class="stat-val"><span id="monthlyMhVal">10.02</span></div>
+            <div class="stat-sub" id="monthlyMhSub">2.33 M/H × 4.3회</div>
+          </div>
+        </div>
+
+        <div class="bar-block">
+          <div class="bar" id="breakBar" role="img" aria-label="고정, 변동, 기대 수정 비중">
+            <div class="bar-seg fixed" id="segFixed"></div>
+            <div class="bar-seg variable" id="segVariable"></div>
+            <div class="bar-seg rework" id="segRework"></div>
+          </div>
+          <ul class="legend">
+            <li><span class="dot-line"><span class="dot fixed"></span>고정</span><span class="legend-val" id="legendFixed">70분</span><span class="legend-pct" id="pctFixed">50%</span></li>
+            <li><span class="dot-line"><span class="dot variable"></span>변동</span><span class="legend-val" id="legendVariable">60분</span><span class="legend-pct" id="pctVariable">43%</span></li>
+            <li><span class="dot-line"><span class="dot rework"></span>기대 수정</span><span class="legend-val" id="legendRework">10분</span><span class="legend-pct" id="pctRework">7%</span></li>
+          </ul>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-label">수식 풀이</div>
+          <div class="formula" id="formula">고정 70분 + (변동 10분 × 6건) + 수정 10분 = 140분 (2.33h)</div>
+          <div class="formula-notes" id="formulaNotes"></div>
+        </div>
+
+        <div class="oneliner-box" id="oneLinerBox">
+          <div class="oneliner-head">
+            <span class="oneliner-title">한 줄 산정근거</span>
+            <button type="button" class="btn small" id="copyOneLineBtn">한 줄 복사</button>
+          </div>
+          <div class="oneliner-text" id="oneLiner"></div>
+        </div>
+
+        <div class="cat-split" id="catSplit"></div>
+        <div class="result-meta" id="resultMeta"></div>
+      </section>
+    </aside>
+  </div>
+
+  <p class="page-foot">모든 계산은 이 브라우저 안에서만 처리되며, 입력 내용은 이 기기의 localStorage에만 저장됩니다.</p>
+</main>
+
+<button type="button" class="mobile-bar" id="mobileBar" aria-label="M/H 자동 환산 결과로 이동">
+  <span class="mb-main">
+    <span class="mb-label">1건</span>
+    <span class="mb-total" id="mbTotal">140분</span>
+    <span class="mb-hours" id="mbHours">2.33h</span>
+    <span class="mb-monthly">월 <strong id="mbMonthly">10.02 M/H</strong></span>
+  </span>
+  <span class="mb-go btn primary">결과 보기 ↓</span>
+</button>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     Constants
+     ========================================================= */
+  var STORAGE = { state: 'ttc:v2:state', saved: 'ttc:v2:saved', theme: 'ttc:v2:theme' };
+  var CATS = { prep: '준비', main: '본 작업', wrap: '마무리' };
+  var TYPES = { fixed: '고정', variable: '건당 변동' };
+  var METHODS = { direct: '직접 입력', repeat: '반복 실측법', trace: '기록 역추적법', pert: '3점 추정법' };
+  var CYCLE_PRESETS = {
+    day: { label: '일 1회 (월 20회)', runs: 20 },
+    week: { label: '주 1회 (월 4.3회)', runs: 4.3 },
+    biweek: { label: '격주 1회 (월 2.15회)', runs: 2.15 },
+    month: { label: '월 1회 (월 1회)', runs: 1 },
+    custom: { label: '직접 입력', runs: null }
+  };
+  var ICON_MOON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>';
+  var ICON_SUN = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.9 4.9l1.4 1.4"/><path d="M17.7 17.7l1.4 1.4"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.9 19.1l1.4-1.4"/><path d="M17.7 6.3l1.4-1.4"/></svg>';
+  var ICON_TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>';
+
+  /* =========================================================
+     Utilities
+     ========================================================= */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function n(v) { var x = parseFloat(v); return isFinite(x) ? x : 0; }
+  function nPos(v) { var x = n(v); return x > 0 ? x : 0; }
+  function clamp(x, lo, hi) { return Math.min(hi, Math.max(lo, x)); }
+  function rnd(x, d) { var p = Math.pow(10, d); return Math.round((x + 1e-9) * p) / p; }
+  function fmtNum(x, d) {
+    var r = rnd(x, d === undefined || d === null ? 2 : d);
+    if (Math.abs(r) < 1e-12) r = 0;
+    return String(r);
+  }
+  function h2(minutes) { return rnd(minutes / 60, 2).toFixed(2); }
+  function pad2(x) { return x < 10 ? '0' + x : String(x); }
+  function padHM(x) { return String(x); }
+
+  var uidSeq = 0;
+  function uid() {
+    uidSeq += 1;
+    return 's' + Date.now().toString(36) + uidSeq.toString(36) + Math.random().toString(36).slice(2, 5);
+  }
+
+  function parseHM(s) {
+    if (typeof s !== 'string') return null;
+    var m = /^(\d{1,2}):(\d{2})/.exec(s.trim());
+    if (!m) return null;
+    var hh = parseInt(m[1], 10), mm = parseInt(m[2], 10);
+    if (hh > 23 || mm > 59) return null;
+    return hh * 60 + mm;
+  }
+
+  function parseSamples(s) {
+    if (!s) return [];
+    var parts = String(s).split(/[\s,;，]+/);
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i]) continue;
+      var cleaned = parts[i].replace(/[^\d.\-]/g, '');
+      if (!cleaned) continue;
+      var v = Number(cleaned);
+      if (isFinite(v) && v >= 0) out.push(v);
+    }
+    return out;
+  }
+
+  function fmtDate(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function dateStamp() {
+    var d = new Date();
+    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
+  }
+
+  /* =========================================================
+     State model
+     ========================================================= */
+  function blankStep(overrides) {
+    var s = {
+      id: uid(), category: 'main', name: '', type: 'fixed', method: 'direct',
+      minutes: '', samples: '', stat: 'mean',
+      startTime: '', endTime: '', waitMin: '',
+      o: '', m: '', p: '', note: ''
+    };
+    if (overrides) {
+      for (var k in overrides) { if (Object.prototype.hasOwnProperty.call(overrides, k)) s[k] = overrides[k]; }
+    }
+    return s;
+  }
+
+  function presetWeekly() {
+    return {
+      name: '주간 실적 보고서 작성',
+      skill: '평균 숙련자 (직무 2~3년 차)',
+      startPoint: '월요일 오전, 지난주 실적 데이터 추출 시작',
+      endPoint: '팀장·팀원에게 주간 보고서 공유 완료',
+      headcount: '1',
+      volume: '6',
+      cycle: 'week',
+      monthlyRuns: '4.3',
+      excludeWait: true,
+      steps: [
+        blankStep({ category: 'prep', name: 'ERP 데이터 추출', type: 'fixed', method: 'direct', minutes: '15', note: '시스템 로딩 대기 제외' }),
+        blankStep({ category: 'main', name: '부서별 실적 검토·정제', type: 'variable', method: 'direct', minutes: '10', note: '부서 수에 비례' }),
+        blankStep({ category: 'main', name: '보고서 장표 작성', type: 'fixed', method: 'direct', minutes: '40', note: '기본 템플릿 활용' }),
+        blankStep({ category: 'wrap', name: '최종 검토 및 공유', type: 'fixed', method: 'direct', minutes: '15', note: '메일 발송 포함' })
+      ],
+      reworkMin: '20',
+      reworkProb: '50',
+      reworkNote: '피드백 반영'
+    };
+  }
+
+  function presetVariable() {
+    return {
+      name: '월간 지출결의서 검토',
+      skill: '평균 숙련자 (직무 2~3년 차)',
+      startPoint: '월 마감 후 지출결의서 목록이 확정된 시점',
+      endPoint: '전체 항목 검토 후 공유·마감 완료 시점',
+      headcount: '1',
+      volume: '12',
+      cycle: 'month',
+      monthlyRuns: '1',
+      excludeWait: true,
+      steps: [
+        blankStep({ category: 'prep', name: '기본 세팅 및 공유', type: 'fixed', method: 'direct', minutes: '15', note: '양식·공유 채널 세팅' }),
+        blankStep({ category: 'main', name: '항목 1개 검토', type: 'variable', method: 'direct', minutes: '5', note: '항목 수에 비례' })
+      ],
+      reworkMin: '0',
+      reworkProb: '0',
+      reworkNote: '피드백 반영'
+    };
+  }
+
+  function presetBlank() {
+    return {
+      name: '',
+      skill: '',
+      startPoint: '',
+      endPoint: '',
+      headcount: '1',
+      volume: '1',
+      cycle: 'month',
+      monthlyRuns: '1',
+      excludeWait: true,
+      steps: [
+        blankStep({ category: 'prep', name: '', type: 'fixed', method: 'direct', minutes: '', note: '' })
+      ],
+      reworkMin: '0',
+      reworkProb: '0',
+      reworkNote: ''
+    };
+  }
+
+  function toStr(v) { return v === null || v === undefined ? '' : String(v); }
+
+  function normalizeStep(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    var method = METHODS[raw.method] ? raw.method : 'direct';
+    var type = raw.type === 'variable' ? 'variable' : 'fixed';
+    var cat = CATS[raw.category] ? raw.category : 'main';
+    var stat = raw.stat === 'median' ? 'median' : 'mean';
+    return {
+      id: typeof raw.id === 'string' && raw.id ? raw.id : uid(),
+      category: cat,
+      name: typeof raw.name === 'string' ? raw.name : '',
+      type: type,
+      method: method,
+      minutes: toStr(raw.minutes),
+      samples: toStr(raw.samples),
+      stat: stat,
+      startTime: typeof raw.startTime === 'string' ? raw.startTime : '',
+      endTime: typeof raw.endTime === 'string' ? raw.endTime : '',
+      waitMin: toStr(raw.waitMin),
+      o: toStr(raw.o),
+      m: toStr(raw.m),
+      p: toStr(raw.p),
+      note: typeof raw.note === 'string' ? raw.note : ''
+    };
+  }
+
+  function normalizeState(raw) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    var steps = [];
+    if (Array.isArray(raw.steps)) {
+      for (var i = 0; i < raw.steps.length; i++) steps.push(normalizeStep(raw.steps[i]));
+    }
+    var seen = {};
+    for (var j = 0; j < steps.length; j++) {
+      if (seen[steps[j].id]) steps[j].id = uid();
+      seen[steps[j].id] = true;
+    }
+    var cycle = CYCLE_PRESETS[raw.cycle] ? raw.cycle : 'custom';
+    return {
+      name: typeof raw.name === 'string' ? raw.name : '',
+      skill: typeof raw.skill === 'string' ? raw.skill : '',
+      startPoint: typeof raw.startPoint === 'string' ? raw.startPoint : '',
+      endPoint: typeof raw.endPoint === 'string' ? raw.endPoint : '',
+      headcount: raw.headcount === undefined ? '1' : toStr(raw.headcount),
+      volume: raw.volume === undefined ? '1' : toStr(raw.volume),
+      cycle: cycle,
+      monthlyRuns: raw.monthlyRuns === undefined ? '1' : toStr(raw.monthlyRuns),
+      excludeWait: raw.excludeWait === false ? false : true,
+      steps: steps,
+      reworkMin: raw.reworkMin === undefined ? '0' : toStr(raw.reworkMin),
+      reworkProb: raw.reworkProb === undefined ? '0' : toStr(raw.reworkProb),
+      reworkNote: typeof raw.reworkNote === 'string' ? raw.reworkNote : ''
+    };
+  }
+
+  function cloneState(s) { return normalizeState(JSON.parse(JSON.stringify(s))); }
+
+  /* =========================================================
+     Computation
+     ========================================================= */
+  function computeStep(step, excludeWait) {
+    var method = step.method;
+    var minutes = 0;
+    var detail = '';
+    var warn = '';
+
+    if (method === 'repeat') {
+      var arr = parseSamples(step.samples);
+      if (!arr.length) {
+        detail = '실측값(분)을 쉼표로 구분해 입력하세요';
+      } else {
+        var sorted = arr.slice().sort(function (a, b) { return a - b; });
+        var val;
+        if (step.stat === 'median') {
+          var mid = Math.floor(sorted.length / 2);
+          val = sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+          minutes = val;
+          detail = '중앙값: [' + sorted.map(function (v) { return fmtNum(v); }).join(', ') + '] → ' + fmtNum(val) + '분';
+        } else {
+          var sum = 0;
+          for (var i = 0; i < arr.length; i++) sum += arr[i];
+          val = sum / arr.length;
+          minutes = val;
+          detail = '평균: (' + arr.map(function (v) { return fmtNum(v); }).join(' + ') + ') ÷ ' + arr.length + ' = ' + fmtNum(val) + '분';
+        }
+        if (arr.length < 2) warn = '실측 2회 이상을 권장합니다';
+        else if (arr.length < 3) warn = '3~5회 실측을 권장합니다';
+      }
+    } else if (method === 'trace') {
+      var st = parseHM(step.startTime);
+      var en = parseHM(step.endTime);
+      var wait = nPos(step.waitMin);
+      if (st === null || en === null) {
+        detail = '시작·종료 시각을 입력하세요 (HH:MM)';
+      } else {
+        var raw = en - st;
+        var crossed = false;
+        if (raw < 0) { raw += 1440; crossed = true; }
+        var sub = excludeWait ? wait : 0;
+        minutes = Math.max(0, raw - sub);
+        detail = step.startTime + ' ~ ' + step.endTime + ' = ' + fmtNum(raw) + '분';
+        if (crossed) detail += ' (자정 넘김)';
+        if (excludeWait) {
+          detail += wait > 0 ? ' − 대기 ' + fmtNum(wait) + '분 = ' + fmtNum(minutes) + '분' : ' → ' + fmtNum(minutes) + '분';
+        } else {
+          detail += ' · 대기 시간 미차감';
+        }
+        if (excludeWait && wait > raw) warn = '대기 시간이 총 경과 시간보다 큽니다';
+      }
+    } else if (method === 'pert') {
+      var oRaw = (step.o === '' || step.o === null || step.o === undefined) ? null : nPos(step.o);
+      var mRaw = (step.m === '' || step.m === null || step.m === undefined) ? null : nPos(step.m);
+      var pRaw = (step.p === '' || step.p === null || step.p === undefined) ? null : nPos(step.p);
+      if (oRaw === null && mRaw === null && pRaw === null) {
+        detail = '최단·보통·최장 시간을 입력하세요';
+      } else {
+        var m0 = mRaw !== null ? mRaw : ((oRaw !== null && pRaw !== null) ? (oRaw + pRaw) / 2 : (oRaw !== null ? oRaw : pRaw));
+        var o0 = oRaw !== null ? oRaw : m0;
+        var p0 = pRaw !== null ? pRaw : m0;
+        minutes = (o0 + 4 * m0 + p0) / 6;
+        detail = '(' + fmtNum(o0) + ' + 4×' + fmtNum(m0) + ' + ' + fmtNum(p0) + ') ÷ 6 = ' + fmtNum(minutes) + '분';
+        if (o0 > m0 || m0 > p0) warn = '최단 ≤ 보통 ≤ 최장 순서를 확인하세요';
+      }
+    } else {
+      if (step.minutes === '' || step.minutes === null || step.minutes === undefined) {
+        detail = '분 단위 시간을 입력하세요';
+      } else {
+        minutes = nPos(step.minutes);
+        detail = '직접 입력 ' + fmtNum(minutes) + '분';
+      }
+    }
+
+    return { minutes: minutes, detail: detail, warn: warn };
+  }
+
+  function computeAll(st) {
+    var excludeWait = !!st.excludeWait;
+    var volume = (st.volume === '' || st.volume === null || st.volume === undefined) ? 0 : Math.max(0, n(st.volume));
+    var headcount = (st.headcount === '' || st.headcount === null || st.headcount === undefined) ? 1 : Math.max(0, n(st.headcount));
+    var freq = (st.monthlyRuns === '' || st.monthlyRuns === null || st.monthlyRuns === undefined) ? 0 : Math.max(0, n(st.monthlyRuns));
+
+    var fixed = 0, variable = 0;
+    var cats = { prep: 0, main: 0, wrap: 0 };
+    var stepResults = {};
+    for (var i = 0; i < st.steps.length; i++) {
+      var s = st.steps[i];
+      var r = computeStep(s, excludeWait);
+      stepResults[s.id] = r;
+      var c = CATS[s.category] ? s.category : 'main';
+      if (s.type === 'variable') {
+        variable += r.minutes;
+        cats[c] += r.minutes * volume;
+      } else {
+        fixed += r.minutes;
+        cats[c] += r.minutes;
+      }
+    }
+
+    var prob = clamp(n(st.reworkProb), 0, 100);
+    var rwMin = Math.max(0, n(st.reworkMin));
+    var rework = (prob / 100) * rwMin;
+    var varTotal = variable * volume;
+    var total = fixed + varTotal + rework;
+    var hours = rnd(total / 60, 2);
+    var mhPer = rnd(hours * headcount, 2);
+    var monthlyMh = rnd(mhPer * freq, 2);
+
+    return {
+      fixed: fixed, variable: variable, volume: volume, variableTotal: varTotal,
+      rework: rework, prob: prob, reworkMin: rwMin,
+      total: total, hours: hours, headcount: headcount, freq: freq,
+      mhPer: mhPer, monthlyMh: monthlyMh,
+      cats: cats, stepResults: stepResults, excludeWait: excludeWait
+    };
+  }
+
+  /* =========================================================
+     Text builders
+     ========================================================= */
+  function formulaText(res) {
+    return '고정 ' + fmtNum(res.fixed) + '분 + (변동 ' + fmtNum(res.variable) + '분 × ' + fmtNum(res.volume) + '건) + 수정 ' + fmtNum(res.rework) + '분 = ' + fmtNum(res.total) + '분 (' + res.hours.toFixed(2) + 'h)';
+  }
+
+  function stepBasisTag(step, r) {
+    if (step.method === 'repeat') return (step.stat === 'median' ? '실측 중앙값 ' : '실측 평균 ') + fmtNum(r.minutes) + '분';
+    if (step.method === 'trace') return '기록역추적 ' + fmtNum(r.minutes) + '분';
+    if (step.method === 'pert') return '3점추정 ' + fmtNum(r.minutes) + '분';
+    return fmtNum(r.minutes) + '분';
+  }
+
+  function buildOneLine(res) {
+    var name = state.name.trim() || '(이름 없는 업무)';
+    var parts = [];
+    for (var i = 0; i < state.steps.length; i++) {
+      var s = state.steps[i];
+      var r = res.stepResults[s.id];
+      var hasName = s.name.trim().length > 0;
+      if (!hasName && r.minutes <= 0 && !(s.note || '').trim()) continue;
+      var label = hasName ? s.name.trim() : ('단계 ' + (i + 1));
+      var base = stepBasisTag(s, r);
+      if (s.type === 'variable') {
+        parts.push(label + '(' + base + '×' + fmtNum(res.volume) + '건=' + fmtNum(r.minutes * res.volume) + '분)');
+      } else {
+        parts.push(label + '(고정 ' + base + ')');
+      }
+    }
+    if (res.prob > 0 && res.reworkMin > 0) {
+      parts.push('수정(' + fmtNum(res.reworkMin) + '분×' + fmtNum(res.prob) + '%=' + fmtNum(res.rework) + '분)');
+    }
+    var body = parts.length ? parts.join(' + ') : '단계 없음';
+    var tail = ' = 1건 ' + fmtNum(res.total) + '분(' + res.hours.toFixed(2) + 'h) × ' + fmtNum(res.headcount) + '명 = ' +
+      res.mhPer.toFixed(2) + ' M/H (월 ' + fmtNum(res.freq) + '회 기준 ' + res.monthlyMh.toFixed(2) + ' M/H, ' +
+      (res.excludeWait ? '대기시간 제외' : '대기시간 포함') + ')';
+    return name + ': ' + body + tail;
+  }
+
+  function mdCell(v) {
+    return String(v === null || v === undefined ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+  }
+
+  function buildMarkdown(res) {
+    var name = state.name.trim() || '(이름 없는 업무)';
+    var lines = [];
+    lines.push('# ' + name + ' — 업무 소요시간·M/H 산정');
+    lines.push('');
+    lines.push('- 기준 숙련도: ' + (state.skill.trim() || '(미입력)'));
+    lines.push('- 투입 인원: ' + fmtNum(res.headcount) + '명');
+    lines.push('- 발생 주기: ' + (CYCLE_PRESETS[state.cycle] ? CYCLE_PRESETS[state.cycle].label : '직접 입력') + ' (월 ' + fmtNum(res.freq) + '회)');
+    lines.push('- 처리 건수: ' + fmtNum(res.volume) + '건');
+    lines.push('- 업무 경계: ' + (state.startPoint.trim() || '(시작점 미입력)') + ' → ' + (state.endPoint.trim() || '(종료점 미입력)'));
+    lines.push('- 대기 시간(Lead Time) 제외: ' + (res.excludeWait ? '예 (Touch Time만 계산)' : '아니오'));
+    lines.push('');
+    lines.push('## 단계별 시간 산정표');
+    lines.push('');
+    lines.push('| # | 분류 | 유형 | 단계 | 산출 방식 | 산출 근거 | 비고 | 소계(분) | 소계(h) |');
+    lines.push('|---|---|---|---|---|---|---|---|---|');
+    var catOf;
+    for (var i = 0; i < state.steps.length; i++) {
+      var s = state.steps[i];
+      var r = res.stepResults[s.id];
+      catOf = CATS[s.category] ? s.category : 'main';
+      lines.push('| ' + (i + 1) + ' | ' + CATS[catOf] + ' | ' + TYPES[s.type] + ' | ' + mdCell(s.name.trim() || '(이름 없음)') +
+        ' | ' + METHODS[s.method] + ' | ' + mdCell(r.warn ? r.detail + ' ⚠ ' + r.warn : r.detail) +
+        ' | ' + mdCell(s.note.trim()) + ' | ' + fmtNum(r.minutes) + (s.type === 'variable' ? ' /건' : '') + ' | ' + h2(r.minutes) + ' |');
+    }
+    lines.push('');
+    lines.push('## 수정 (Rework)');
+    lines.push('');
+    lines.push('- ' + (state.reworkNote.trim() || '피드백 반영') + ': 평균 수정 시간 ' + fmtNum(res.reworkMin) + '분 × 발생 확률 ' + fmtNum(res.prob) + '% = ' + fmtNum(res.rework) + '분 (' + h2(res.rework) + 'h)');
+    lines.push('');
+    lines.push('## M/H 환산');
+    lines.push('');
+    lines.push('- 고정 시간: ' + fmtNum(res.fixed) + '분');
+    lines.push('- 건당 변동 시간: ' + fmtNum(res.variable) + '분 × ' + fmtNum(res.volume) + '건 = ' + fmtNum(res.variableTotal) + '분');
+    lines.push('- 기대 수정 시간: ' + fmtNum(res.rework) + '분');
+    lines.push('- **1건당 총 소요 시간: ' + fmtNum(res.total) + '분 (' + res.hours.toFixed(2) + 'h)**');
+    lines.push('- 수식: ' + formulaText(res));
+    lines.push('- 1건당 Man-Hour (M/H): ' + res.mhPer.toFixed(2) + ' (' + res.hours.toFixed(2) + 'h × ' + fmtNum(res.headcount) + '명)');
+    lines.push('- 월 총 Man-Hour (M/H): ' + res.monthlyMh.toFixed(2) + ' (' + res.mhPer.toFixed(2) + ' M/H × ' + fmtNum(res.freq) + '회)');
+    lines.push('');
+    lines.push('**한 줄 산정근거**');
+    lines.push('');
+    lines.push(buildOneLine(res));
+    return lines.join('\n');
+  }
+
+  function csvField(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function csvRow(arr) { return arr.map(csvField).join(','); }
+
+  function buildCsv(res) {
+    var taskName = state.name.trim() || '(이름 없는 업무)';
+    var skill = state.skill.trim();
+    var headcount = fmtNum(res.headcount);
+    var freq = fmtNum(res.freq);
+    var exWait = res.excludeWait ? '예' : '아니오';
+    var header = ['업무명', '구분', '항목', '분류', '유형', '산출방식', '산출근거', '비고', '분', '시간(h)', 'M/H', '기준 숙련도', '투입 인원(명)', '월 발생 빈도(회)', '대기 시간 제외'];
+    var rows = [];
+    rows.push(csvRow(header));
+
+    for (var i = 0; i < state.steps.length; i++) {
+      var s = state.steps[i];
+      var r = res.stepResults[s.id];
+      var cat = CATS[s.category] ? s.category : 'main';
+      rows.push(csvRow([
+        taskName, '단계', s.name.trim() || ('단계 ' + (i + 1)), CATS[cat], TYPES[s.type], METHODS[s.method],
+        r.warn ? r.detail + ' ⚠ ' + r.warn : r.detail, s.note.trim(),
+        fmtNum(r.minutes), h2(r.minutes), '',
+        skill, headcount, freq, exWait
+      ]));
+    }
+    rows.push(csvRow([
+      taskName, '수정', state.reworkNote.trim() || '피드백 반영 (Rework)', '수정', '변동', '기대 수정',
+      fmtNum(res.reworkMin) + '분 × ' + fmtNum(res.prob) + '%', state.reworkNote.trim(),
+      fmtNum(res.rework), h2(res.rework), '',
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '합계', '1건당 총 소요 시간', '', '', '합산', formulaText(res), '',
+      fmtNum(res.total), res.hours.toFixed(2), res.mhPer.toFixed(2),
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '1건당 총 소요 시간', '', '', '환산', '', '',
+      fmtNum(res.total), res.hours.toFixed(2), '',
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '1건당 Man-Hour (M/H)', '', '', '환산', res.hours.toFixed(2) + 'h × ' + headcount + '명', '',
+      '', '', res.mhPer.toFixed(2),
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '월 총 Man-Hour (M/H)', '', '', '환산', res.mhPer.toFixed(2) + ' M/H × ' + freq + '회', '',
+      '', '', res.monthlyMh.toFixed(2),
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '시작점', '', '', '경계', state.startPoint.trim(), '',
+      '', '', '',
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '종료점', '', '', '경계', state.endPoint.trim(), '',
+      '', '', '',
+      skill, headcount, freq, exWait
+    ]));
+    rows.push(csvRow([
+      taskName, '요약', '한 줄 산정근거', '', '', '근거', buildOneLine(res), '',
+      '', '', '',
+      skill, headcount, freq, exWait
+    ]));
+    return rows.join('\r\n') + '\r\n';
+  }
+
+  function csvFileName() {
+    var base = (state.name.trim() || '업무').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '업무';
+    return '업무소요시간_' + base + '_' + dateStamp() + '.csv';
+  }
+
+  /* =========================================================
+     Runtime state & storage
+     ========================================================= */
+  var state = null;
+  var currentId = null;
+  var saved = [];
+  var armedDeleteId = null;
+  var armTimer = null;
+  var saveTimer = null;
+  var toastTimer = null;
+
+  function loadStateFromStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE.state);
+      if (raw) return normalizeState(JSON.parse(raw));
+    } catch (e) {}
+    return null;
+  }
+  function saveNow() {
+    try { localStorage.setItem(STORAGE.state, JSON.stringify(state)); } catch (e) {}
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 200);
+  }
+
+  function loadSavedFromStorage() {
+    try {
+      var raw = localStorage.getItem(STORAGE.saved);
+      var arr = raw ? JSON.parse(raw) : [];
+      saved = [];
+      if (Array.isArray(arr)) {
+        for (var i = 0; i < arr.length; i++) {
+          var it = arr[i];
+          if (!it || typeof it !== 'object' || !it.state) continue;
+          saved.push({
+            id: String(it.id || ('t' + i)),
+            name: String(it.name || ''),
+            savedAt: Number(it.savedAt) || Date.now(),
+            state: normalizeState(it.state)
+          });
+        }
+      }
+    } catch (e) { saved = []; }
+  }
+  function persistSaved() {
+    try { localStorage.setItem(STORAGE.saved, JSON.stringify(saved)); } catch (e) {}
+  }
+
+  /* =========================================================
+     Rendering
+     ========================================================= */
+  function findStep(id) {
+    for (var i = 0; i < state.steps.length; i++) if (state.steps[i].id === id) return state.steps[i];
+    return null;
+  }
+
+  function renderForm() {
+    $('taskName').value = state.name;
+    $('skill').value = state.skill;
+    $('headcount').value = state.headcount;
+    $('volume').value = state.volume;
+    $('cycle').value = CYCLE_PRESETS[state.cycle] ? state.cycle : 'custom';
+    $('monthlyRuns').value = state.monthlyRuns;
+    $('startPoint').value = state.startPoint;
+    $('endPoint').value = state.endPoint;
+    $('excludeWait').checked = !!state.excludeWait;
+    $('reworkMin').value = state.reworkMin;
+    $('reworkProb').value = state.reworkProb;
+    $('reworkNote').value = state.reworkNote;
+  }
+
+  function stepRowHTML(s, i) {
+    var id = s.id;
+    var cat = CATS[s.category] ? s.category : 'main';
+    var isVar = s.type === 'variable';
+    var method = METHODS[s.method] ? s.method : 'direct';
+    var h = [];
+
+    h.push('<article class="step-card cat-' + cat + '" data-step-id="' + id + '">');
+    h.push('<div class="step-row-main">');
+    h.push('<span class="step-no">' + (i + 1) + '</span>');
+    h.push('<select class="cat-select cat-' + cat + '" data-field="category" data-id="' + id + '" aria-label="단계 분류">');
+    var catKeys = ['prep', 'main', 'wrap'];
+    for (var c = 0; c < catKeys.length; c++) {
+      h.push('<option value="' + catKeys[c] + '"' + (catKeys[c] === cat ? ' selected' : '') + '>' + CATS[catKeys[c]] + '</option>');
+    }
+    h.push('</select>');
+    h.push('<div class="seg type-seg" role="group" aria-label="유형">');
+    h.push('<button type="button" class="' + (!isVar ? 'on fixed' : '') + '" data-action="type" data-value="fixed" data-id="' + id + '" aria-pressed="' + (!isVar ? 'true' : 'false') + '">고정</button>');
+    h.push('<button type="button" class="' + (isVar ? 'on variable' : '') + '" data-action="type" data-value="variable" data-id="' + id + '" aria-pressed="' + (isVar ? 'true' : 'false') + '">건당 변동</button>');
+    h.push('</div>');
+    h.push('<input class="step-name-input" type="text" data-field="name" data-id="' + id + '" value="' + esc(s.name) + '" placeholder="단계 이름 (예: ERP 데이터 추출)" maxlength="60" aria-label="단계 이름" autocomplete="off" />');
+    h.push('<input class="note-input" type="text" data-field="note" data-id="' + id + '" value="' + esc(s.note) + '" placeholder="비고 (제외·변수)" maxlength="80" aria-label="비고" autocomplete="off" />');
+    h.push('<button type="button" class="icon-btn" data-action="delete" data-id="' + id + '" aria-label="단계 삭제" title="단계 삭제">' + ICON_TRASH + '</button>');
+    h.push('</div>');
+
+    h.push('<div class="step-row-sub">');
+    h.push('<div class="methods" role="group" aria-label="산출 방식">');
+    var mKeys = ['direct', 'repeat', 'trace', 'pert'];
+    for (var m = 0; m < mKeys.length; m++) {
+      var mk = mKeys[m];
+      h.push('<button type="button" class="method-chip' + (mk === method ? ' on' : '') + '" data-action="method" data-value="' + mk + '" data-id="' + id + '" aria-pressed="' + (mk === method ? 'true' : 'false') + '">' + METHODS[mk] + '</button>');
+    }
+    h.push('</div>');
+
+    h.push('<div class="mf">');
+    if (method === 'direct') {
+      h.push('<div class="field mf-f mf-direct"><label for="min-' + id + '">소요 시간 (분)</label><div class="input-unit"><input id="min-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="minutes" data-id="' + id + '" value="' + esc(s.minutes) + '" placeholder="예: 15" /><span>분</span></div></div>');
+    } else if (method === 'repeat') {
+      h.push('<div class="field mf-f mf-samples"><label for="samples-' + id + '">실측값 (분, 쉼표 구분)</label><input id="samples-' + id + '" type="text" inputmode="decimal" data-field="samples" data-id="' + id + '" value="' + esc(s.samples) + '" placeholder="예: 20, 22, 19, 21" autocomplete="off" /></div>');
+      h.push('<div class="field mf-f mf-stat"><span class="mini-label">대표값</span><div class="seg stat-seg" role="group" aria-label="대표값">');
+      h.push('<button type="button" class="' + (s.stat !== 'median' ? 'on' : '') + '" data-action="stat" data-value="mean" data-id="' + id + '" aria-pressed="' + (s.stat !== 'median' ? 'true' : 'false') + '">평균</button>');
+      h.push('<button type="button" class="' + (s.stat === 'median' ? 'on' : '') + '" data-action="stat" data-value="median" data-id="' + id + '" aria-pressed="' + (s.stat === 'median' ? 'true' : 'false') + '">중앙값</button>');
+      h.push('</div></div>');
+    } else if (method === 'trace') {
+      h.push('<div class="field mf-f"><label for="st-' + id + '">시작 시각</label><input id="st-' + id + '" type="time" data-field="startTime" data-id="' + id + '" value="' + esc(s.startTime) + '" /></div>');
+      h.push('<div class="field mf-f"><label for="en-' + id + '">종료 시각</label><input id="en-' + id + '" type="time" data-field="endTime" data-id="' + id + '" value="' + esc(s.endTime) + '" /></div>');
+      h.push('<div class="field mf-f"><label for="wt-' + id + '">대기 (분)</label><div class="input-unit"><input id="wt-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="waitMin" data-id="' + id + '" value="' + esc(s.waitMin) + '" placeholder="0" /><span>분</span></div></div>');
+    } else {
+      h.push('<div class="field mf-f"><label for="o-' + id + '">최단 (O)</label><div class="input-unit"><input id="o-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="o" data-id="' + id + '" value="' + esc(s.o) + '" placeholder="분" /><span>분</span></div></div>');
+      h.push('<div class="field mf-f"><label for="m-' + id + '">보통 (M)</label><div class="input-unit"><input id="m-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="m" data-id="' + id + '" value="' + esc(s.m) + '" placeholder="분" /><span>분</span></div></div>');
+      h.push('<div class="field mf-f"><label for="p-' + id + '">최장 (P)</label><div class="input-unit"><input id="p-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="p" data-id="' + id + '" value="' + esc(s.p) + '" placeholder="분" /><span>분</span></div></div>');
+    }
+    h.push('</div>');
+
+    h.push('<div class="subtotal-cell cell-calc" aria-label="단계 소계">');
+    h.push('<span class="st-label">소계</span>');
+    h.push('<span class="st-val"><strong data-step-min>0</strong><span data-step-unit>분</span></span>');
+    h.push('<span class="st-h" data-step-h>0.00h</span>');
+    h.push('</div>');
+    h.push('</div>');
+
+    h.push('<p class="step-detail" data-step-detail></p>');
+    h.push('</article>');
+    return h.join('');
+  }
+
+  function renderSteps() {
+    var host = $('stepList');
+    if (!state.steps.length) {
+      host.innerHTML = '<div class="empty-steps">단계가 없습니다. <strong>＋ 단계 추가</strong>로 업무를 준비 · 본 작업 · 마무리로 나눠 보세요.</div>';
+      return;
+    }
+    var html = [];
+    for (var i = 0; i < state.steps.length; i++) html.push(stepRowHTML(state.steps[i], i));
+    host.innerHTML = html.join('');
+  }
+
+  function fmtPct(p) {
+    if (p <= 0) return '0%';
+    if (p < 10) return fmtNum(p, 1) + '%';
+    return Math.round(p) + '%';
+  }
+
+  function renderResults() {
+    var res = computeAll(state);
+    var taskLabel = state.name.trim() || '이름 없는 업무';
+
+    $('resultTask').textContent = taskLabel;
+    $('totalMin').textContent = fmtNum(res.total);
+    $('totalHours').textContent = res.hours.toFixed(2);
+
+    $('mhPerVal').textContent = res.mhPer.toFixed(2);
+    $('mhPerSub').textContent = res.hours.toFixed(2) + 'h × ' + fmtNum(res.headcount) + '명';
+    $('monthlyMhVal').textContent = res.monthlyMh.toFixed(2);
+    $('monthlyMhSub').textContent = res.mhPer.toFixed(2) + ' M/H × ' + fmtNum(res.freq) + '회';
+
+    /* breakdown bar */
+    var total = res.total;
+    var pFixed = total > 0 ? (res.fixed / total) * 100 : 0;
+    var pVar = total > 0 ? (res.variableTotal / total) * 100 : 0;
+    var pRev = total > 0 ? (res.rework / total) * 100 : 0;
+    setBar('segFixed', pFixed);
+    setBar('segVariable', pVar);
+    setBar('segRework', pRev);
+    $('legendFixed').textContent = fmtNum(res.fixed) + '분';
+    $('legendVariable').textContent = fmtNum(res.variableTotal) + '분';
+    $('legendRework').textContent = fmtNum(res.rework) + '분';
+    $('pctFixed').textContent = fmtPct(pFixed);
+    $('pctVariable').textContent = fmtPct(pVar);
+    $('pctRework').textContent = fmtPct(pRev);
+    $('breakBar').setAttribute('aria-label', '고정 ' + fmtPct(pFixed) + ', 변동 ' + fmtPct(pVar) + ', 기대 수정 ' + fmtPct(pRev) + ' 비중');
+
+    /* formula */
+    $('formula').textContent = formulaText(res);
+    $('formulaNotes').innerHTML =
+      '<div>1건당 M/H = ' + esc(res.hours.toFixed(2)) + 'h × ' + esc(fmtNum(res.headcount)) + '명 = ' + esc(res.mhPer.toFixed(2)) + ' M/H</div>' +
+      '<div>월 총 M/H = ' + esc(res.mhPer.toFixed(2)) + ' M/H × ' + esc(fmtNum(res.freq)) + '회 = ' + esc(res.monthlyMh.toFixed(2)) + ' M/H</div>';
+
+    /* one-liner */
+    $('oneLiner').textContent = buildOneLine(res);
+
+    /* category chips */
+    $('catSplit').innerHTML =
+      '<span class="cat-chip prep">준비 ' + esc(fmtNum(res.cats.prep)) + '분</span>' +
+      '<span class="cat-chip main">본 작업 ' + esc(fmtNum(res.cats.main)) + '분</span>' +
+      '<span class="cat-chip wrap">마무리 ' + esc(fmtNum(res.cats.wrap)) + '분</span>' +
+      '<span class="hint">· 1건 기준(기대 수정 제외) 합산</span>';
+
+    /* meta */
+    $('resultMeta').textContent = '기준 숙련도: ' + (state.skill.trim() || '미입력') + ' · 투입 ' + fmtNum(res.headcount) + '명 · 처리 ' + fmtNum(res.volume) + '건 · 월 ' + fmtNum(res.freq) + '회 · ' + (res.excludeWait ? '대기시간 제외' : '대기시간 포함');
+
+    /* table totals */
+    $('sumMin').textContent = fmtNum(res.total);
+    $('sumHours').textContent = res.hours.toFixed(2);
+    $('reworkMinOut').textContent = fmtNum(res.rework);
+    $('reworkHOut').textContent = h2(res.rework) + 'h';
+
+    /* step rows */
+    for (var i = 0; i < state.steps.length; i++) {
+      var s = state.steps[i];
+      var r = res.stepResults[s.id];
+      var card = document.querySelector('[data-step-id="' + s.id + '"]');
+      if (!card) continue;
+      var minEl = card.querySelector('[data-step-min]');
+      var unitEl = card.querySelector('[data-step-unit]');
+      var hEl = card.querySelector('[data-step-h]');
+      var detEl = card.querySelector('[data-step-detail]');
+      if (minEl) minEl.textContent = fmtNum(r.minutes);
+      if (unitEl) unitEl.textContent = s.type === 'variable' ? '분/건' : '분';
+      if (hEl) hEl.textContent = h2(r.minutes) + 'h';
+      if (detEl) {
+        var det = r.warn ? r.detail + ' · ⚠ ' + r.warn : r.detail;
+        if (s.type === 'variable') det += ' · ×' + fmtNum(res.volume) + '건 = ' + fmtNum(r.minutes * res.volume) + '분 합산';
+        detEl.textContent = det;
+        if (r.warn) detEl.classList.add('warn'); else detEl.classList.remove('warn');
+      }
+    }
+
+    /* mobile bar */
+    $('mbTotal').textContent = fmtNum(res.total) + '분';
+    $('mbHours').textContent = res.hours.toFixed(2) + 'h';
+    $('mbMonthly').textContent = res.monthlyMh.toFixed(2) + ' M/H';
+  }
+
+  function setBar(id, pct) {
+    var el = $(id);
+    if (!el) return;
+    el.classList.toggle('zero', !(pct > 0));
+    el.classList.toggle('tiny', pct > 0 && pct < 1);
+    el.style.width = (pct > 0 ? pct : 0).toFixed(3) + '%';
+  }
+
+  function renderSaved() {
+    $('savedCount').textContent = String(saved.length);
+    var host = $('savedList');
+    if (!saved.length) {
+      host.innerHTML = '<li class="saved-empty">저장된 업무가 없습니다. <strong>현재 업무 저장</strong>을 눌러 이 계산을 보관해 보세요.</li>';
+      return;
+    }
+    var sorted = saved.slice().sort(function (a, b) { return b.savedAt - a.savedAt; });
+    var html = [];
+    for (var i = 0; i < sorted.length; i++) {
+      var it = sorted[i];
+      var res = computeAll(it.state);
+      var armed = armedDeleteId === it.id;
+      var name = it.name || '(이름 없는 업무)';
+      var meta = fmtNum(res.total) + '분 (' + res.hours.toFixed(2) + 'h) · 1건당 ' + res.mhPer.toFixed(2) + ' M/H · 월 ' + res.monthlyMh.toFixed(2) + ' M/H';
+      html.push('<li class="saved-item' + (it.id === currentId ? ' current' : '') + '">' +
+        '<div class="saved-info"><strong>' + esc(name) + '</strong><span class="saved-meta">' + esc(meta) + '</span><time class="saved-time">' + esc(fmtDate(it.savedAt)) + ' 저장</time></div>' +
+        '<div class="saved-actions">' +
+        '<button type="button" class="btn small" data-saved-action="load" data-id="' + esc(it.id) + '">불러오기</button>' +
+        '<button type="button" class="btn small ' + (armed ? 'danger-solid' : 'danger') + '" data-saved-action="delete" data-id="' + esc(it.id) + '">' + (armed ? '정말 삭제?' : '삭제') + '</button>' +
+        '</div></li>');
+    }
+    host.innerHTML = html.join('');
+  }
+
+  function renderAll() {
+    renderForm();
+    renderSteps();
+    renderResults();
+    renderSaved();
+  }
+
+  /* =========================================================
+     Toast & clipboard
+     ========================================================= */
+  function showToast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text, onOk, onFail) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { if (onOk) onOk(); } else if (onFail) onFail();
+      } catch (e) { if (onFail) onFail(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { if (onOk) onOk(); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* =========================================================
+     Theme
+     ========================================================= */
+  function effectiveTheme() {
+    var attr = document.documentElement.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'dark') return attr;
+    return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
+  function applyThemeIcon() {
+    var dark = effectiveTheme() === 'dark';
+    var btn = $('themeToggle');
+    btn.innerHTML = dark ? ICON_SUN : ICON_MOON;
+    btn.setAttribute('aria-label', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+    btn.setAttribute('title', dark ? '라이트 모드로 전환' : '다크 모드로 전환');
+  }
+  function initTheme() {
+    applyThemeIcon();
+    $('themeToggle').addEventListener('click', function () {
+      var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(STORAGE.theme, next); } catch (e) {}
+      applyThemeIcon();
+    });
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () {
+        var attr = document.documentElement.getAttribute('data-theme');
+        if (attr !== 'light' && attr !== 'dark') applyThemeIcon();
+      };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  /* =========================================================
+     Actions
+     ========================================================= */
+  function addStep() {
+    var s = blankStep({ category: 'main', name: '', type: 'fixed', method: 'direct', minutes: '', note: '' });
+    state.steps.push(s);
+    renderSteps();
+    renderResults();
+    scheduleSave();
+    var card = document.querySelector('[data-step-id="' + s.id + '"]');
+    if (card) {
+      var nameInput = card.querySelector('.step-name-input');
+      if (nameInput) { try { nameInput.focus({ preventScroll: false }); } catch (e) { nameInput.focus(); } }
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (err) { card.scrollIntoView(); }
+    }
+  }
+
+  function loadPreset(key) {
+    if (key === 'weekly') state = presetWeekly();
+    else if (key === 'variable') state = presetVariable();
+    else state = presetBlank();
+    currentId = null;
+    armedDeleteId = null;
+    renderForm();
+    renderSteps();
+    renderResults();
+    renderSaved();
+    saveNow();
+    showToast(key === 'weekly' ? '주간 보고서 예시를 불러왔습니다' : (key === 'variable' ? '물량 변동 업무 예시를 불러왔습니다' : '빈 양식으로 시작합니다'));
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function saveCurrentTask() {
+    var name = state.name.trim() || '(이름 없는 업무)';
+    var now = Date.now();
+    var id = currentId;
+    if (!id) {
+      for (var i = 0; i < saved.length; i++) {
+        if ((saved[i].name || '') === name) { id = saved[i].id; break; }
+      }
+    }
+    if (!id) id = 't' + now.toString(36) + Math.random().toString(36).slice(2, 6);
+    var snap = cloneState(state);
+    var existing = null;
+    for (var j = 0; j < saved.length; j++) if (saved[j].id === id) existing = saved[j];
+    if (existing) {
+      existing.name = name;
+      existing.savedAt = now;
+      existing.state = snap;
+    } else {
+      saved.push({ id: id, name: name, savedAt: now, state: snap });
+    }
+    currentId = id;
+    persistSaved();
+    renderSaved();
+    showToast('저장했습니다: ' + name);
+  }
+
+  function loadSavedItem(id) {
+    var item = null;
+    for (var i = 0; i < saved.length; i++) if (saved[i].id === id) item = saved[i];
+    if (!item) return;
+    state = cloneState(item.state);
+    currentId = item.id;
+    armedDeleteId = null;
+    renderAll();
+    saveNow();
+    showToast('불러왔습니다: ' + (item.name || '(이름 없는 업무)'));
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+
+  function deleteSavedItem(id) {
+    saved = saved.filter(function (s) { return s.id !== id; });
+    if (currentId === id) currentId = null;
+    armedDeleteId = null;
+    persistSaved();
+    renderSaved();
+    showToast('삭제했습니다');
+  }
+
+  function downloadCsv() {
+    var res = computeAll(state);
+    var csv = '\uFEFF' + buildCsv(res);
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = csvFileName();
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showToast('CSV 파일을 내려받았습니다');
+  }
+
+  /* =========================================================
+     Events
+     ========================================================= */
+  function bindEvents() {
+    /* boundary fields */
+    var boundaryIds = ['taskName', 'skill', 'headcount', 'volume', 'monthlyRuns', 'startPoint', 'endPoint'];
+    boundaryIds.forEach(function (id) {
+      $(id).addEventListener('input', function () {
+        state[id] = this.value;
+        if (id === 'monthlyRuns' && state.cycle !== 'custom') {
+          state.cycle = 'custom';
+          $('cycle').value = 'custom';
+        }
+        scheduleSave();
+        renderResults();
+      });
+    });
+
+    $('cycle').addEventListener('change', function () {
+      state.cycle = this.value;
+      var p = CYCLE_PRESETS[state.cycle];
+      if (p && p.runs !== null) {
+        state.monthlyRuns = String(p.runs);
+        $('monthlyRuns').value = state.monthlyRuns;
+      } else {
+        try { $('monthlyRuns').focus(); $('monthlyRuns').select(); } catch (e) {}
+      }
+      scheduleSave();
+      renderResults();
+    });
+
+    $('excludeWait').addEventListener('change', function () {
+      state.excludeWait = this.checked;
+      renderSteps();
+      renderResults();
+      scheduleSave();
+    });
+
+    /* rework row */
+    $('reworkMin').addEventListener('input', function () { state.reworkMin = this.value; scheduleSave(); renderResults(); });
+    $('reworkProb').addEventListener('input', function () { state.reworkProb = this.value; scheduleSave(); renderResults(); });
+    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; scheduleSave(); });
+
+    /* step list — inputs */
+    $('stepList').addEventListener('input', function (e) {
+      var el = e.target;
+      var field = el.getAttribute('data-field');
+      var id = el.getAttribute('data-id');
+      if (!field || !id || field === 'category') return;
+      var step = findStep(id);
+      if (!step) return;
+      step[field] = el.value;
+      scheduleSave();
+      renderResults();
+    });
+
+    /* step list — category select */
+    $('stepList').addEventListener('change', function (e) {
+      var el = e.target;
+      if (el.getAttribute('data-field') !== 'category') return;
+      var step = findStep(el.getAttribute('data-id'));
+      if (!step) return;
+      step.category = el.value;
+      renderSteps();
+      renderResults();
+      scheduleSave();
+    });
+
+    /* step list — buttons */
+    $('stepList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-action]') : null;
+      if (!btn) return;
+      var action = btn.getAttribute('data-action');
+      var id = btn.getAttribute('data-id');
+      var step = findStep(id);
+      if (!step) return;
+      if (action === 'delete') {
+        state.steps = state.steps.filter(function (s) { return s.id !== id; });
+        renderSteps();
+        renderResults();
+        scheduleSave();
+        showToast('단계를 삭제했습니다');
+      } else if (action === 'method') {
+        step.method = btn.getAttribute('data-value');
+        renderSteps();
+        renderResults();
+        scheduleSave();
+      } else if (action === 'type') {
+        step.type = btn.getAttribute('data-value');
+        renderSteps();
+        renderResults();
+        scheduleSave();
+      } else if (action === 'stat') {
+        step.stat = btn.getAttribute('data-value');
+        renderSteps();
+        renderResults();
+        scheduleSave();
+      }
+    });
+
+    $('addStepBtn').addEventListener('click', addStep);
+
+    /* presets */
+    var presetBtns = document.querySelectorAll('[data-preset]');
+    for (var i = 0; i < presetBtns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () { loadPreset(btn.getAttribute('data-preset')); });
+      })(presetBtns[i]);
+    }
+
+    /* save / export */
+    $('saveTaskBtn').addEventListener('click', saveCurrentTask);
+
+    $('copyMdBtn').addEventListener('click', function () {
+      var txt = buildMarkdown(computeAll(state));
+      copyText(txt, function () { showToast('전체 요약을 복사했습니다 (마크다운)'); }, function () { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
+    });
+
+    $('copyOneLineBtn').addEventListener('click', function () {
+      var btn = this;
+      var txt = buildOneLine(computeAll(state));
+      copyText(txt, function () {
+        showToast('복사됨!');
+        btn.textContent = '복사됨!';
+        setTimeout(function () { btn.textContent = '한 줄 복사'; }, 1600);
+      }, function () { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
+    });
+
+    $('downloadCsvBtn').addEventListener('click', downloadCsv);
+
+    /* saved list */
+    $('savedList').addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('[data-saved-action]') : null;
+      if (!btn) return;
+      var action = btn.getAttribute('data-saved-action');
+      var id = btn.getAttribute('data-id');
+      if (action === 'load') {
+        loadSavedItem(id);
+      } else if (action === 'delete') {
+        if (armedDeleteId !== id) {
+          armedDeleteId = id;
+          clearTimeout(armTimer);
+          armTimer = setTimeout(function () { armedDeleteId = null; renderSaved(); }, 4000);
+          renderSaved();
+        } else {
+          deleteSavedItem(id);
+        }
+      }
+    });
+
+    /* mobile summary bar */
+    $('mobileBar').addEventListener('click', function () {
+      var el = $('resultCard');
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { el.scrollIntoView(); }
+    });
+
+    /* hide mobile bar while result card is visible */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        for (var k = 0; k < entries.length; k++) {
+          var en = entries[k];
+          $('mobileBar').classList.toggle('hidden', en.isIntersecting && en.intersectionRatio > 0.2);
+        }
+      }, { threshold: [0, 0.2, 0.5] });
+      io.observe($('resultCard'));
+    }
+
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
+    window.addEventListener('beforeunload', saveNow);
+  }
+
+  /* =========================================================
+     Boot
+     ========================================================= */
+  function boot() {
+    loadSavedFromStorage();
+    var loaded = loadStateFromStorage();
+    state = loaded || presetWeekly();
+    currentId = null;
+    initTheme();
+    bindEvents();
+    renderAll();
+    if (!loaded) saveNow();
+  }
+
+  /* debug / verification hook (harmless, read-mostly) */
+  window.__TTC__ = {
+    getState: function () { return JSON.parse(JSON.stringify(state)); },
+    setState: function (s) { state = normalizeState(s); currentId = null; renderAll(); saveNow(); },
+    compute: function () { return computeAll(state); },
+    computeStep: function (step) { return computeStep(normalizeStep(step), true); },
+    buildOneLine: function () { return buildOneLine(computeAll(state)); },
+    buildMarkdown: function () { return buildMarkdown(computeAll(state)); },
+    buildCsv: function () { return buildCsv(computeAll(state)); },
+    presets: { weekly: presetWeekly, variable: presetVariable, blank: presetBlank }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
