@@ -271,9 +271,6 @@
   .btn.primary { background-color: var(--primary); border-color: var(--primary); color: var(--on-primary); font-weight: 600; }
   .btn.primary:hover { background-color: var(--primary-hover); border-color: var(--primary-hover); }
   .btn.small { height: 32px; padding: 0 11px; font-size: 12.5px; border-radius: var(--r-sm); }
-  .btn.danger { border-color: var(--border); color: var(--danger); }
-  .btn.danger:hover { background-color: var(--danger-soft); border-color: var(--danger); }
-  .btn.danger-solid { background-color: var(--danger); border-color: var(--danger); color: #ffffff; }
 
   /* =========================================================
      Layout (desktop 2-col / mobile 1-col)
@@ -563,30 +560,6 @@
   .result-meta { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--muted); line-height: 1.55; word-break: keep-all; }
 
   /* =========================================================
-     Save / export
-     ========================================================= */
-  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .saved-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; }
-  .saved-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--ink); }
-  .count {
-    display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px;
-    padding: 0 6px; border-radius: var(--r-full); background-color: var(--surface-3); color: var(--muted);
-    font-size: 11.5px; font-weight: 600;
-  }
-  .saved-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .saved-item {
-    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    padding: 11px 12px; background-color: var(--surface-2); border: 1px solid transparent; border-radius: var(--r-md);
-  }
-  .saved-item.current { border-color: var(--primary); background-color: var(--primary-soft); }
-  .saved-info { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 190px; }
-  .saved-info strong { font-size: 14px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-  .saved-meta { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .saved-time { font-size: 11px; color: var(--faint); }
-  .saved-actions { display: flex; gap: 6px; flex: none; }
-  .saved-empty { padding: 16px; text-align: center; font-size: 12.5px; color: var(--muted); background-color: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--r-md); }
-
-  /* =========================================================
      Mobile summary bar + scroll-top pill + toast + footer
      ========================================================= */
   .mobile-bar { display: none; }
@@ -802,27 +775,6 @@
         </div>
       </section>
 
-      <!-- 저장 · 내보내기 -->
-      <section class="card" id="saveCard">
-        <div class="card-head">
-          <span class="num" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12" /><path d="M7 11l5 5 5-5" /><path d="M4 20h16" /></svg>
-          </span>
-          <div>
-            <h2>저장 · 내보내기</h2>
-            <p>입력 내용은 이 브라우저(localStorage)에 자동 저장됩니다. 여러 업무를 보관·불러오기 하거나 보고서용 요약·CSV로 내보내세요.</p>
-          </div>
-        </div>
-        <div class="actions">
-          <button type="button" class="btn primary" id="saveTaskBtn">현재 업무 저장</button>
-          <button type="button" class="btn" id="copyMdBtn">전체 요약 복사</button>
-          <button type="button" class="btn" id="downloadCsvBtn">CSV 다운로드</button>
-        </div>
-        <p class="hint-line mt-12">전체 요약은 마크다운 형식으로 복사됩니다. 같은 이름의 업무가 이미 저장되어 있으면 덮어씁니다. CSV는 UTF-8 BOM 포함(엑셀 호환)이며 맨 왼쪽 열이 <strong>업무명</strong>이라 여러 업무를 한 시트에 세로로 쌓아 피벗테이블로 집계하기 좋습니다.</p>
-        <div class="saved-head"><h3>저장된 업무</h3><span class="count" id="savedCount">0</span></div>
-        <ul class="saved-list" id="savedList"></ul>
-      </section>
-
     </div>
 
     <!-- 03 M/H 자동 환산 -->
@@ -891,7 +843,7 @@
     </aside>
   </div>
 
-  <p class="page-foot">모든 계산은 이 브라우저 안에서만 처리되며, 입력 내용은 이 기기의 localStorage에만 저장됩니다.</p>
+  <p class="page-foot">모든 계산은 이 브라우저 안에서만 처리되며, 서버로 전송되는 데이터는 없습니다.</p>
 </main>
 
 <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="맨 위로">↑ 위로</button>
@@ -915,7 +867,7 @@
   /* =========================================================
      Constants
      ========================================================= */
-  var STORAGE = { state: 'ttc:v2:state', saved: 'ttc:v2:saved', theme: 'ttc:v2:theme' };
+  var STORAGE = { theme: 'ttc:v2:theme' };
   var CATS = { prep: '준비', main: '본 작업', wrap: '마무리' };
   var TYPES = { fixed: '고정', variable: '건당 변동' };
   var METHODS = { direct: '직접 입력', repeat: '반복 실측법', trace: '기록 역추적법', pert: '3점 추정법' };
@@ -949,7 +901,6 @@
     return String(r);
   }
   function h2(minutes) { return rnd(minutes / 60, 2).toFixed(2); }
-  function pad2(x) { return x < 10 ? '0' + x : String(x); }
 
   var uidSeq = 0;
   function uid() {
@@ -978,15 +929,6 @@
       if (isFinite(v) && v >= 0) out.push(v);
     }
     return out;
-  }
-
-  function fmtDate(ts) {
-    var d = new Date(ts);
-    return d.getFullYear() + '. ' + pad2(d.getMonth() + 1) + '. ' + pad2(d.getDate()) + '. ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-  }
-  function dateStamp() {
-    var d = new Date();
-    return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
   }
 
   /* =========================================================
@@ -1124,8 +1066,6 @@
       reworkNote: typeof raw.reworkNote === 'string' ? raw.reworkNote : ''
     };
   }
-
-  function cloneState(s) { return normalizeState(JSON.parse(JSON.stringify(s))); }
 
   /* =========================================================
      Computation
@@ -1286,181 +1226,8 @@
     return name + ': ' + body + tail;
   }
 
-  function mdCell(v) {
-    return String(v === null || v === undefined ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
-  }
-
-  function buildMarkdown(res) {
-    var name = state.name.trim() || '(이름 없는 업무)';
-    var lines = [];
-    lines.push('# ' + name + ' — 업무 소요시간·M/H 산정');
-    lines.push('');
-    lines.push('- 기준 숙련도: ' + (state.skill.trim() || '(미입력)'));
-    lines.push('- 투입 인원: ' + fmtNum(res.headcount) + '명');
-    lines.push('- 발생 주기: ' + (CYCLE_PRESETS[state.cycle] ? CYCLE_PRESETS[state.cycle].short : '직접 입력') + ' (월 ' + fmtNum(res.freq) + '회)');
-    lines.push('- 처리 건수: ' + fmtNum(res.volume) + '건');
-    lines.push('- 업무 경계: ' + (state.startPoint.trim() || '(시작점 미입력)') + ' → ' + (state.endPoint.trim() || '(종료점 미입력)'));
-    lines.push('- 대기 시간(Lead Time) 제외: ' + (res.excludeWait ? '예 (Touch Time만 계산)' : '아니오'));
-    lines.push('');
-    lines.push('## 단계별 시간 산정표');
-    lines.push('');
-    lines.push('| # | 분류 | 유형 | 단계 | 산출 방식 | 산출 근거 | 비고 | 소계(분) | 소계(h) |');
-    lines.push('|---|---|---|---|---|---|---|---|---|');
-    var catOf;
-    for (var i = 0; i < state.steps.length; i++) {
-      var s = state.steps[i];
-      var r = res.stepResults[s.id];
-      catOf = CATS[s.category] ? s.category : 'main';
-      lines.push('| ' + (i + 1) + ' | ' + CATS[catOf] + ' | ' + TYPES[s.type] + ' | ' + mdCell(s.name.trim() || '(이름 없음)') +
-        ' | ' + METHODS[s.method] + ' | ' + mdCell(r.warn ? r.detail + ' ⚠ ' + r.warn : r.detail) +
-        ' | ' + mdCell(s.note.trim()) + ' | ' + fmtNum(r.minutes) + (s.type === 'variable' ? ' /건' : '') + ' | ' + h2(r.minutes) + ' |');
-    }
-    lines.push('');
-    lines.push('## 수정 (Rework)');
-    lines.push('');
-    lines.push('- ' + (state.reworkNote.trim() || '피드백 반영') + ': 평균 수정 시간 ' + fmtNum(res.reworkMin) + '분 × 발생 확률 ' + fmtNum(res.prob) + '% = ' + fmtNum(res.rework) + '분 (' + h2(res.rework) + 'h)');
-    lines.push('');
-    lines.push('## M/H 환산');
-    lines.push('');
-    lines.push('- 고정 시간: ' + fmtNum(res.fixed) + '분');
-    lines.push('- 건당 변동 시간: ' + fmtNum(res.variable) + '분 × ' + fmtNum(res.volume) + '건 = ' + fmtNum(res.variableTotal) + '분');
-    lines.push('- 기대 수정 시간: ' + fmtNum(res.rework) + '분');
-    lines.push('- **1건당 총 소요 시간: ' + fmtNum(res.total) + '분 (' + res.hours.toFixed(2) + 'h)**');
-    lines.push('- 수식: ' + formulaText(res));
-    lines.push('- 1건당 Man-Hour (M/H): ' + res.mhPer.toFixed(2) + ' (' + res.hours.toFixed(2) + 'h × ' + fmtNum(res.headcount) + '명)');
-    lines.push('- 월 총 Man-Hour (M/H): ' + res.monthlyMh.toFixed(2) + ' (' + res.mhPer.toFixed(2) + ' M/H × ' + fmtNum(res.freq) + '회)');
-    lines.push('');
-    lines.push('**한 줄 산정근거**');
-    lines.push('');
-    lines.push(buildOneLine(res));
-    return lines.join('\n');
-  }
-
-  function csvField(v) {
-    var s = String(v === null || v === undefined ? '' : v);
-    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
-    return s;
-  }
-  function csvRow(arr) { return arr.map(csvField).join(','); }
-
-  function buildCsv(res) {
-    var taskName = state.name.trim() || '(이름 없는 업무)';
-    var skill = state.skill.trim();
-    var headcount = fmtNum(res.headcount);
-    var freq = fmtNum(res.freq);
-    var exWait = res.excludeWait ? '예' : '아니오';
-    var header = ['업무명', '구분', '항목', '분류', '유형', '산출방식', '산출근거', '비고', '분', '시간(h)', 'M/H', '기준 숙련도', '투입 인원(명)', '월 발생 빈도(회)', '대기 시간 제외'];
-    var rows = [];
-    rows.push(csvRow(header));
-
-    for (var i = 0; i < state.steps.length; i++) {
-      var s = state.steps[i];
-      var r = res.stepResults[s.id];
-      var cat = CATS[s.category] ? s.category : 'main';
-      rows.push(csvRow([
-        taskName, '단계', s.name.trim() || ('단계 ' + (i + 1)), CATS[cat], TYPES[s.type], METHODS[s.method],
-        r.warn ? r.detail + ' ⚠ ' + r.warn : r.detail, s.note.trim(),
-        fmtNum(r.minutes), h2(r.minutes), '',
-        skill, headcount, freq, exWait
-      ]));
-    }
-    rows.push(csvRow([
-      taskName, '수정', '수정 (Rework)', '수정', '변동', '기대 수정',
-      fmtNum(res.reworkMin) + '분 × ' + fmtNum(res.prob) + '%', state.reworkNote.trim(),
-      fmtNum(res.rework), h2(res.rework), '',
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '합계', '1건당 총 소요 시간', '', '', '합산', formulaText(res), '',
-      fmtNum(res.total), res.hours.toFixed(2), res.mhPer.toFixed(2),
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '1건당 총 소요 시간', '', '', '환산', '', '',
-      fmtNum(res.total), res.hours.toFixed(2), '',
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '1건당 Man-Hour (M/H)', '', '', '환산', res.hours.toFixed(2) + 'h × ' + headcount + '명', '',
-      '', '', res.mhPer.toFixed(2),
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '월 총 Man-Hour (M/H)', '', '', '환산', res.mhPer.toFixed(2) + ' M/H × ' + freq + '회', '',
-      '', '', res.monthlyMh.toFixed(2),
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '시작점', '', '', '경계', state.startPoint.trim(), '',
-      '', '', '',
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '종료점', '', '', '경계', state.endPoint.trim(), '',
-      '', '', '',
-      skill, headcount, freq, exWait
-    ]));
-    rows.push(csvRow([
-      taskName, '요약', '한 줄 산정근거', '', '', '근거', buildOneLine(res), '',
-      '', '', '',
-      skill, headcount, freq, exWait
-    ]));
-    return rows.join('\r\n') + '\r\n';
-  }
-
-  function csvFileName() {
-    var base = (state.name.trim() || '업무').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40) || '업무';
-    return '업무소요시간_' + base + '_' + dateStamp() + '.csv';
-  }
-
-  /* =========================================================
-     Runtime state & storage
-     ========================================================= */
   var state = null;
-  var currentId = null;
-  var saved = [];
-  var armedDeleteId = null;
-  var armTimer = null;
-  var saveTimer = null;
   var toastTimer = null;
-
-  function loadStateFromStorage() {
-    try {
-      var raw = localStorage.getItem(STORAGE.state);
-      if (raw) return normalizeState(JSON.parse(raw));
-    } catch (e) {}
-    return null;
-  }
-  function saveNow() {
-    try { localStorage.setItem(STORAGE.state, JSON.stringify(state)); } catch (e) {}
-  }
-  function scheduleSave() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveNow, 200);
-  }
-
-  function loadSavedFromStorage() {
-    try {
-      var raw = localStorage.getItem(STORAGE.saved);
-      var arr = raw ? JSON.parse(raw) : [];
-      saved = [];
-      if (Array.isArray(arr)) {
-        for (var i = 0; i < arr.length; i++) {
-          var it = arr[i];
-          if (!it || typeof it !== 'object' || !it.state) continue;
-          saved.push({
-            id: String(it.id || ('t' + i)),
-            name: String(it.name || ''),
-            savedAt: Number(it.savedAt) || Date.now(),
-            state: normalizeState(it.state)
-          });
-        }
-      }
-    } catch (e) { saved = []; }
-  }
-  function persistSaved() {
-    try { localStorage.setItem(STORAGE.saved, JSON.stringify(saved)); } catch (e) {}
-  }
 
   /* =========================================================
      Rendering
@@ -1657,36 +1424,10 @@
     el.style.width = (pct > 0 ? pct : 0).toFixed(3) + '%';
   }
 
-  function renderSaved() {
-    $('savedCount').textContent = String(saved.length);
-    var host = $('savedList');
-    if (!saved.length) {
-      host.innerHTML = '<li class="saved-empty">저장된 업무가 없습니다. <strong>현재 업무 저장</strong>을 눌러 이 계산을 보관해 보세요.</li>';
-      return;
-    }
-    var sorted = saved.slice().sort(function (a, b) { return b.savedAt - a.savedAt; });
-    var html = [];
-    for (var i = 0; i < sorted.length; i++) {
-      var it = sorted[i];
-      var res = computeAll(it.state);
-      var armed = armedDeleteId === it.id;
-      var name = it.name || '(이름 없는 업무)';
-      var meta = fmtNum(res.total) + '분 (' + res.hours.toFixed(2) + 'h) · 1건당 ' + res.mhPer.toFixed(2) + ' M/H · 월 ' + res.monthlyMh.toFixed(2) + ' M/H';
-      html.push('<li class="saved-item' + (it.id === currentId ? ' current' : '') + '">' +
-        '<div class="saved-info"><strong>' + esc(name) + '</strong><span class="saved-meta">' + esc(meta) + '</span><time class="saved-time">' + esc(fmtDate(it.savedAt)) + ' 저장</time></div>' +
-        '<div class="saved-actions">' +
-        '<button type="button" class="btn small" data-saved-action="load" data-id="' + esc(it.id) + '">불러오기</button>' +
-        '<button type="button" class="btn small ' + (armed ? 'danger-solid' : 'danger') + '" data-saved-action="delete" data-id="' + esc(it.id) + '">' + (armed ? '정말 삭제?' : '삭제') + '</button>' +
-        '</div></li>');
-    }
-    host.innerHTML = html.join('');
-  }
-
   function renderAll() {
     renderForm();
     renderSteps();
     renderResults();
-    renderSaved();
   }
 
   /* =========================================================
@@ -1777,7 +1518,6 @@
     state.steps.push(s);
     renderSteps();
     renderResults();
-    scheduleSave();
     var card = document.querySelector('[data-step-id="' + s.id + '"]');
     if (card) {
       var nameInput = card.querySelector('.step-name-input');
@@ -1790,79 +1530,11 @@
     if (key === 'weekly') state = presetWeekly();
     else if (key === 'variable') state = presetVariable();
     else state = presetBlank();
-    currentId = null;
-    armedDeleteId = null;
     renderForm();
     renderSteps();
     renderResults();
-    renderSaved();
-    saveNow();
     showToast(key === 'weekly' ? '주간 보고서 예시를 불러왔습니다' : (key === 'variable' ? '물량 변동 업무 예시를 불러왔습니다' : '빈 양식으로 시작합니다'));
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  }
-
-  function saveCurrentTask() {
-    var name = state.name.trim() || '(이름 없는 업무)';
-    var now = Date.now();
-    var id = currentId;
-    if (!id) {
-      for (var i = 0; i < saved.length; i++) {
-        if ((saved[i].name || '') === name) { id = saved[i].id; break; }
-      }
-    }
-    if (!id) id = 't' + now.toString(36) + Math.random().toString(36).slice(2, 6);
-    var snap = cloneState(state);
-    var existing = null;
-    for (var j = 0; j < saved.length; j++) if (saved[j].id === id) existing = saved[j];
-    if (existing) {
-      existing.name = name;
-      existing.savedAt = now;
-      existing.state = snap;
-    } else {
-      saved.push({ id: id, name: name, savedAt: now, state: snap });
-    }
-    currentId = id;
-    persistSaved();
-    renderSaved();
-    showToast('저장했습니다: ' + name);
-  }
-
-  function loadSavedItem(id) {
-    var item = null;
-    for (var i = 0; i < saved.length; i++) if (saved[i].id === id) item = saved[i];
-    if (!item) return;
-    state = cloneState(item.state);
-    currentId = item.id;
-    armedDeleteId = null;
-    renderAll();
-    saveNow();
-    showToast('불러왔습니다: ' + (item.name || '(이름 없는 업무)'));
-    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-  }
-
-  function deleteSavedItem(id) {
-    saved = saved.filter(function (s) { return s.id !== id; });
-    if (currentId === id) currentId = null;
-    armedDeleteId = null;
-    persistSaved();
-    renderSaved();
-    showToast('삭제했습니다');
-  }
-
-  function downloadCsv() {
-    var res = computeAll(state);
-    var csv = '\uFEFF' + buildCsv(res);
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url;
-    a.download = csvFileName();
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    showToast('CSV 파일을 내려받았습니다');
   }
 
   /* =========================================================
@@ -1878,7 +1550,6 @@
           state.cycle = 'custom';
           $('cycle').value = 'custom';
         }
-        scheduleSave();
         renderResults();
       });
     });
@@ -1892,7 +1563,6 @@
       } else {
         try { $('monthlyRuns').focus(); $('monthlyRuns').select(); } catch (e) {}
       }
-      scheduleSave();
       renderResults();
     });
 
@@ -1900,13 +1570,12 @@
       state.excludeWait = this.checked;
       renderSteps();
       renderResults();
-      scheduleSave();
     });
 
     /* rework row */
-    $('reworkMin').addEventListener('input', function () { state.reworkMin = this.value; scheduleSave(); renderResults(); });
-    $('reworkProb').addEventListener('input', function () { state.reworkProb = this.value; scheduleSave(); renderResults(); });
-    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; scheduleSave(); });
+    $('reworkMin').addEventListener('input', function () { state.reworkMin = this.value; renderResults(); });
+    $('reworkProb').addEventListener('input', function () { state.reworkProb = this.value; renderResults(); });
+    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; });
 
     /* step list — inputs */
     $('stepList').addEventListener('input', function (e) {
@@ -1917,7 +1586,6 @@
       var step = findStep(id);
       if (!step) return;
       step[field] = el.value;
-      scheduleSave();
       renderResults();
     });
 
@@ -1930,7 +1598,6 @@
       step.category = el.value;
       renderSteps();
       renderResults();
-      scheduleSave();
     });
 
     /* step list — buttons */
@@ -1945,23 +1612,19 @@
         state.steps = state.steps.filter(function (s) { return s.id !== id; });
         renderSteps();
         renderResults();
-        scheduleSave();
         showToast('단계를 삭제했습니다');
       } else if (action === 'method') {
         step.method = btn.getAttribute('data-value');
         renderSteps();
         renderResults();
-        scheduleSave();
       } else if (action === 'type') {
         step.type = btn.getAttribute('data-value');
         renderSteps();
         renderResults();
-        scheduleSave();
       } else if (action === 'stat') {
         step.stat = btn.getAttribute('data-value');
         renderSteps();
         renderResults();
-        scheduleSave();
       }
     });
 
@@ -1975,14 +1638,7 @@
       })(presetBtns[i]);
     }
 
-    /* save / export */
-    $('saveTaskBtn').addEventListener('click', saveCurrentTask);
-
-    $('copyMdBtn').addEventListener('click', function () {
-      var txt = buildMarkdown(computeAll(state));
-      copyText(txt, function () { showToast('전체 요약을 복사했습니다 (마크다운)'); }, function () { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
-    });
-
+    /* copy one-line basis */
     $('copyOneLineBtn').addEventListener('click', function () {
       var btn = this;
       var txt = buildOneLine(computeAll(state));
@@ -1993,27 +1649,6 @@
       }, function () { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
     });
 
-    $('downloadCsvBtn').addEventListener('click', downloadCsv);
-
-    /* saved list */
-    $('savedList').addEventListener('click', function (e) {
-      var btn = e.target.closest ? e.target.closest('[data-saved-action]') : null;
-      if (!btn) return;
-      var action = btn.getAttribute('data-saved-action');
-      var id = btn.getAttribute('data-id');
-      if (action === 'load') {
-        loadSavedItem(id);
-      } else if (action === 'delete') {
-        if (armedDeleteId !== id) {
-          armedDeleteId = id;
-          clearTimeout(armTimer);
-          armTimer = setTimeout(function () { armedDeleteId = null; renderSaved(); }, 4000);
-          renderSaved();
-        } else {
-          deleteSavedItem(id);
-        }
-      }
-    });
 
     /* mobile summary bar */
     $('mobileBar').addEventListener('click', function () {
@@ -2032,34 +1667,26 @@
       io.observe($('resultCard'));
     }
 
-    document.addEventListener('visibilitychange', function () { if (document.hidden) saveNow(); });
-    window.addEventListener('beforeunload', saveNow);
   }
 
   /* =========================================================
      Boot
      ========================================================= */
   function boot() {
-    loadSavedFromStorage();
-    var loaded = loadStateFromStorage();
-    state = loaded || presetWeekly();
-    currentId = null;
+    state = presetWeekly();
     initTheme();
     bindEvents();
     initScrollTop();
     renderAll();
-    if (!loaded) saveNow();
   }
 
   /* debug / verification hook (harmless, read-mostly) */
   window.__TTC__ = {
     getState: function () { return JSON.parse(JSON.stringify(state)); },
-    setState: function (s) { state = normalizeState(s); currentId = null; renderAll(); saveNow(); },
+    setState: function (s) { state = normalizeState(s); renderAll(); },
     compute: function () { return computeAll(state); },
     computeStep: function (step) { return computeStep(normalizeStep(step), true); },
     buildOneLine: function () { return buildOneLine(computeAll(state)); },
-    buildMarkdown: function () { return buildMarkdown(computeAll(state)); },
-    buildCsv: function () { return buildCsv(computeAll(state)); },
     presets: { weekly: presetWeekly, variable: presetVariable, blank: presetBlank }
   };
 
