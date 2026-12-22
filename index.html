@@ -207,7 +207,13 @@
     display: inline-flex; align-items: baseline; gap: 6px;
     font-size: 19px; font-weight: 700; line-height: 1;
     letter-spacing: -0.025em; color: var(--primary); white-space: nowrap;
+    cursor: pointer; border: 0; border-radius: 8px;
+    padding: 4px 2px; margin: -4px -2px; background: transparent;
+    -webkit-appearance: none; appearance: none;
+    transition: opacity 0.15s ease;
   }
+  .brand-logo:hover { opacity: 0.72; }
+  .brand-logo:active { opacity: 0.55; }
   .brand-num {
     font-size: 14px; font-weight: 600; line-height: 1;
     color: var(--ink); letter-spacing: -0.01em;
@@ -767,7 +773,7 @@
 <body>
 <header class="top-nav">
   <div class="top-nav-inner">
-    <span class="brand-logo">M/H <span class="brand-num">업무 소요시간 계산기</span></span>
+    <button type="button" class="brand-logo" id="brandReload" aria-label="처음으로 새로고침">M/H <span class="brand-num">업무 소요시간 계산기</span></button>
     <button type="button" class="theme-btn" id="themeToggle" aria-label="테마 전환"></button>
   </div>
 </header>
@@ -1954,6 +1960,14 @@
      Events
      ========================================================= */
   function bindEvents() {
+    /* brand logo — safe reset: reload immediately on a matching preset, ask first when edited */
+    $('brandReload').addEventListener('click', function () {
+      if (!activePresetKey()) {
+        if (!window.confirm('작성 중인 내용이 사라집니다. 새로고침할까요?')) return;
+      }
+      window.location.reload();
+    });
+
     /* boundary fields (input id -> state key; taskName maps to state.name) */
     var boundaryMap = {
       taskName: 'name', skill: 'skill', headcount: 'headcount', perCycle: 'perCycle',
