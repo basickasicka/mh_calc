@@ -826,11 +826,11 @@
             </select>
           </div>
           <div class="field">
-            <label for="perCycle">실행 횟수 <span class="req" aria-hidden="true">*</span> <span class="hint">선택한 주기에 몇 회</span></label>
+            <label for="perCycle">실행 횟수 <span class="req" id="perCycleReq" aria-hidden="true">*</span> <span class="hint">선택한 주기에 몇 회</span></label>
             <div class="input-unit"><input id="perCycle" type="number" inputmode="decimal" min="0" step="any" value="1" aria-required="true" /><span>회</span></div>
           </div>
           <div class="field">
-            <label for="monthlyRuns">월 총 실행 횟수 (회/월) <span class="hint">일 ×20 · 주 ×4.3 · 격주 ×2.15 · 월 ×1 · 분기 ×1/3 · 연 ×1/12</span></label>
+            <label for="monthlyRuns">월 총 실행 횟수 (회/월) <span class="req" id="monthlyRunsReq" aria-hidden="true" hidden>*</span> <span class="hint">일 ×20 · 주 ×4.3 · 격주 ×2.15 · 월 ×1 · 분기 ×1/3 · 연 ×1/12</span></label>
             <div class="input-unit"><input id="monthlyRuns" type="number" inputmode="decimal" min="0" step="any" value="4.3" readonly /><span>회/월</span></div>
           </div>
 
@@ -1422,6 +1422,8 @@
     return fmtNum(r.minutes) + '분';
   }
 
+  /* Report-friendly one-liner: clean 2-decimal figures and no redundant "고정"/
+     "× 1명" wording. The precise 4-decimal verification stays in the 수식 풀이 box. */
   function buildOneLine(res) {
     var name = state.name.trim() || '(이름 없는 업무)';
     var parts = [];
@@ -1429,22 +1431,34 @@
       var s = state.steps[i];
       var r = res.stepResults[s.id];
       var hasName = s.name.trim().length > 0;
-      if (!hasName && r.minutes <= 0 && !(s.note || '').trim()) continue;
+      if (!hasName && r.minutes <= 0) continue;
       var label = hasName ? s.name.trim() : ('단계 ' + (i + 1));
       var base = stepBasisTag(s, r);
       if (s.type === 'variable') {
         parts.push(label + '(' + base + '×' + fmtNum(r.volume) + '건=' + fmtNum(r.minutes * r.volume) + '분)');
       } else {
-        parts.push(label + '(고정 ' + base + ')');
+        parts.push(label + '(' + base + ')');
       }
     }
     if (res.prob > 0 && res.reworkMin > 0) {
-      parts.push('수정(' + fmtNum(res.reworkMin) + '분×' + fmtNum(res.prob) + '%=' + fmtNum(res.rework) + '분)');
+      var rwNote = (state.reworkNote || '').trim();
+      parts.push('수정' + (rwNote ? '·' + rwNote : '') + '(' + fmtNum(res.reworkMin) + '분×' + fmtNum(res.prob) + '%=' + fmtNum(res.rework) + '분)');
     }
     var body = parts.length ? parts.join(' + ') : '단계 없음';
-    var hoursText = fmtFactorAll(res.hours, [res.headcount, res.headcount * res.freq]);
-    var tail = ' = 1건 ' + fmtNum(res.total) + '분(' + hoursText + 'h) × ' + fmtNum(res.headcount) + '명 = ' +
-      fmtFactor(res.mhPer, res.freq) + ' M/H (월 총 ' + fmtFactor(res.freq, res.mhPer) + '회 기준 ' + f2(res.monthlyMh) + ' M/H, 대기시간 제외)';
+
+    /* Original cycle precedes the monthly total: e.g. "매주 1회·월 4.3회", "연간 1회·월 0.0833회" */
+    var preset = (state.cycle !== 'custom') ? CYCLE_PRESETS[state.cycle] : null;
+    var cycleDesc = preset
+      ? (preset.short + ' ' + fmtNum(nPos(state.perCycle)) + '회·월 ' + fmtFactor(res.freq, res.mhPer) + '회')
+      : ('월 ' + fmtFactor(res.freq, res.mhPer) + '회');
+
+    var tail;
+    if (res.headcount === 1) {
+      tail = ' = 회당 ' + fmtNum(res.total) + '분(' + f2(res.hours) + 'h, 1명) → 월 ' + f2(res.monthlyMh) + ' M/H (' + cycleDesc + ', 대기 제외)';
+    } else {
+      tail = ' = 회당 ' + fmtNum(res.total) + '분(' + f2(res.hours) + 'h) × ' + fmtNum(res.headcount) + '명 = ' +
+        f2(res.mhPer) + ' M/H → 월 ' + f2(res.monthlyMh) + ' M/H (' + cycleDesc + ', 대기 제외)';
+    }
     return name + ': ' + body + tail;
   }
 
@@ -1465,6 +1479,14 @@
     var isCustom = state.cycle === 'custom';
     perEl.disabled = isCustom;
     mrEl.readOnly = !isCustom;
+    /* Required (*) marker follows whichever frequency field is active:
+       preset cycle -> 실행 횟수(회); 직접 입력(월 기준) -> 월 총 실행 횟수(회/월). */
+    var perReqEl = $('perCycleReq');
+    var mrReqEl = $('monthlyRunsReq');
+    if (perReqEl) perReqEl.hidden = isCustom;
+    if (mrReqEl) mrReqEl.hidden = !isCustom;
+    perEl.setAttribute('aria-required', isCustom ? 'false' : 'true');
+    mrEl.setAttribute('aria-required', isCustom ? 'true' : 'false');
     if (!isCustom) {
       var p = CYCLE_PRESETS[state.cycle];
       var factor = p && p.runs !== null ? p.runs : 1;
@@ -1555,7 +1577,7 @@
       h.push('<div class="field mf-f"><label for="p-' + id + '">최장 (P)' + REQ + '</label><div class="input-unit"><input id="p-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="p" data-id="' + id + '" value="' + esc(s.p) + '" placeholder="분" aria-required="true" /><span>분</span></div></div>');
     }
     if (isVar) {
-      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (개수)</label><div class="input-unit"><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 6" /><span>건</span></div></div>');
+      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (개수)' + REQ + '</label><div class="input-unit" data-vol-unit><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 6" aria-required="true" /><span>건</span></div></div>');
     }
     h.push('</div>');
 
@@ -1732,9 +1754,15 @@
           subEl.textContent = '';
         }
       }
+      /* Variable step: unit time > 0 but volume empty/0 -> this step contributes 0 minutes */
+      var volWarn = isVar && r.minutes > 0 && r.volume === 0;
+      var volUnitEl = card.querySelector('[data-vol-unit]');
+      if (volUnitEl) volUnitEl.classList.toggle('is-warn', volWarn);
       if (detEl) {
-        detEl.textContent = r.warn ? r.detail + ' · ⚠ ' + r.warn : r.detail;
-        if (r.warn) detEl.classList.add('warn'); else detEl.classList.remove('warn');
+        var detWarn = r.warn;
+        if (volWarn) detWarn = detWarn ? detWarn + ' · 물량이 0이라 이 단계는 0분으로 계산됩니다' : '물량이 0이라 이 단계는 0분으로 계산됩니다';
+        detEl.textContent = detWarn ? r.detail + ' · ⚠ ' + detWarn : r.detail;
+        if (detWarn) detEl.classList.add('warn'); else detEl.classList.remove('warn');
       }
     }
 
@@ -1957,7 +1985,7 @@
     /* rework row */
     $('reworkMin').addEventListener('input', function () { state.reworkMin = this.value; renderResults(); });
     $('reworkProb').addEventListener('input', function () { state.reworkProb = this.value; renderResults(); });
-    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; syncPresetActive(); });
+    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; renderResults(); });
 
     /* step list — inputs */
     $('stepList').addEventListener('input', function (e) {
