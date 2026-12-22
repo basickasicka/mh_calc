@@ -322,6 +322,7 @@
   input[readonly]:hover, input[readonly]:focus { border-color: var(--calc-border); box-shadow: none; }
   input:disabled { background-color: var(--surface-2); color: var(--faint); cursor: not-allowed; }
   .input-unit.is-warn input { border-color: var(--rework); }
+  .input-unit.cell-warm.is-warn input { border-color: var(--rework) !important; }
   .field-warn {
     margin: 0; display: flex; align-items: flex-start; gap: 4px;
     font-size: 11.5px; font-weight: 600; line-height: 1.45; color: var(--rework);
@@ -808,7 +809,7 @@
           </div>
           <div class="field">
             <label for="headcount">투입 인원 <span class="req" aria-hidden="true">*</span> <span class="hint">협업이면 인원 합산</span></label>
-            <div class="input-unit" id="headcountUnit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" aria-required="true" /><span>명</span></div>
+            <div class="input-unit" id="headcountUnit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" placeholder="1" aria-required="true" /><span>명</span></div>
             <p class="field-warn" id="headcountWarn" role="status" hidden>투입 인원이 0명이라 M/H가 0으로 계산됩니다</p>
             <p class="field-tip">단계별 참여 인원이 다르면 업무를 분리해 입력하세요</p>
           </div>
@@ -899,7 +900,7 @@
               <span class="op" aria-hidden="true">×</span>
               <div class="field rework-f">
                 <label for="reworkProb">발생 확률</label>
-                <div class="input-unit cell-warm"><input id="reworkProb" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" /><span>%</span></div>
+                <div class="input-unit cell-warm" id="reworkProbUnit"><input id="reworkProb" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" /><span>%</span></div>
               </div>
               <span class="op" aria-hidden="true">=</span>
               <div class="subtotal-cell cell-calc rework-calc" aria-label="기대 수정 시간">
@@ -909,6 +910,7 @@
               </div>
             </div>
           </div>
+          <p class="field-warn" id="reworkProbWarn" role="status" hidden>발생 확률은 0~100% 범위만 적용됩니다 (100%로 계산됨)</p>
           <p class="hint-line">수정이 발생할 확률(%) × 평균 수정 시간(분)을 기본 시간에 자동 합산합니다. 예: 20분 × 50% = 10분</p>
           <p class="hint-line">건당 반복되는 수정은 각 단계 단위 시간에 포함하세요</p>
         </article>
@@ -957,7 +959,7 @@
           <div class="stat accent">
             <div class="stat-label">월 총 Man-Hour (M/H)</div>
             <div class="stat-val"><span id="monthlyMhVal">10.03</span></div>
-            <div class="stat-sub" id="monthlyMhSub">2.33 M/H × 4.3회</div>
+            <div class="stat-sub" id="monthlyMhSub">2.3333 M/H × 4.3회</div>
           </div>
         </div>
 
@@ -1062,6 +1064,17 @@
     var r2 = rnd(x, 2);
     if (fmtNum(r2 * m, 2) === fmtNum(x * m, 2)) return fmtNum(r2, 2);
     return fmtNum(rnd(x, 4), 4);
+  }
+  /* Same rule as fmtFactor, but for a number followed by several multipliers
+     (e.g. hours × headcount = M/H, M/H × freq = monthly M/H): shorten to 2 decimals
+     only when EVERY displayed product still matches. */
+  function fmtFactorAll(x, mults) {
+    var r2 = rnd(x, 2);
+    for (var i = 0; i < mults.length; i++) {
+      var m = mults[i];
+      if (fmtNum(r2 * m, 2) !== fmtNum(x * m, 2)) return fmtNum(rnd(x, 4), 4);
+    }
+    return fmtNum(r2, 2);
   }
 
   var uidSeq = 0;
@@ -1429,8 +1442,9 @@
       parts.push('수정(' + fmtNum(res.reworkMin) + '분×' + fmtNum(res.prob) + '%=' + fmtNum(res.rework) + '분)');
     }
     var body = parts.length ? parts.join(' + ') : '단계 없음';
-    var tail = ' = 1건 ' + fmtNum(res.total) + '분(' + fmtFactor(res.hours, res.headcount * res.freq) + 'h) × ' + fmtNum(res.headcount) + '명 = ' +
-      fmtFactor(res.mhPer, res.freq) + ' M/H (월 총 ' + fmtNum(res.freq) + '회 기준 ' + f2(res.monthlyMh) + ' M/H, 대기시간 제외)';
+    var hoursText = fmtFactorAll(res.hours, [res.headcount, res.headcount * res.freq]);
+    var tail = ' = 1건 ' + fmtNum(res.total) + '분(' + hoursText + 'h) × ' + fmtNum(res.headcount) + '명 = ' +
+      fmtFactor(res.mhPer, res.freq) + ' M/H (월 총 ' + fmtFactor(res.freq, res.mhPer) + '회 기준 ' + f2(res.monthlyMh) + ' M/H, 대기시간 제외)';
     return name + ': ' + body + tail;
   }
 
@@ -1614,6 +1628,21 @@
     var hcUnitEl = $('headcountUnit');
     if (hcUnitEl) hcUnitEl.classList.toggle('is-warn', showHcWarn);
 
+    /* rework probability out of range — keep what the user typed, warn, and compute with the clamped value */
+    var probRaw = n(state.reworkProb);
+    var probOver = probRaw > 100;
+    var probUnder = probRaw < 0;
+    var probWarn = probOver || probUnder;
+    var probWarnEl = $('reworkProbWarn');
+    if (probWarnEl) {
+      probWarnEl.hidden = !probWarn;
+      if (probWarn) {
+        probWarnEl.textContent = probOver ? '발생 확률은 0~100% 범위만 적용됩니다 (100%로 계산됨)' : '발생 확률은 0~100% 범위만 적용됩니다 (0%로 계산됨)';
+      }
+    }
+    var probUnitEl = $('reworkProbUnit');
+    if (probUnitEl) probUnitEl.classList.toggle('is-warn', probWarn);
+
     $('resultTask').textContent = taskLabel;
     $('totalMin').textContent = fmtNum(res.total);
     $('totalHours').textContent = f2(res.hours);
@@ -1621,7 +1650,7 @@
     $('mhPerVal').textContent = f2(res.mhPer);
     $('mhPerSub').textContent = fmtFactor(res.hours, res.headcount) + 'h × ' + fmtNum(res.headcount) + '명';
     $('monthlyMhVal').textContent = f2(res.monthlyMh);
-    $('monthlyMhSub').textContent = fmtFactor(res.mhPer, res.freq) + ' M/H × ' + fmtNum(res.freq) + '회';
+    $('monthlyMhSub').textContent = fmtFactor(res.mhPer, res.freq) + ' M/H × ' + fmtFactor(res.freq, res.mhPer) + '회';
 
     /* breakdown bar */
     var total = res.total;
@@ -1643,7 +1672,7 @@
     $('formula').textContent = formulaText(res);
     $('formulaNotes').innerHTML =
       '<div>1건당 M/H = ' + esc(fmtFactor(res.hours, res.headcount)) + 'h × ' + esc(fmtNum(res.headcount)) + '명 = ' + esc(f2(res.mhPer)) + ' M/H</div>' +
-      '<div>월 총 M/H = ' + esc(fmtFactor(res.mhPer, res.freq)) + ' M/H × 월 총 ' + esc(fmtNum(res.freq)) + '회 = ' + esc(f2(res.monthlyMh)) + ' M/H</div>' +
+      '<div>월 총 M/H = ' + esc(fmtFactor(res.mhPer, res.freq)) + ' M/H × 월 총 ' + esc(fmtFactor(res.freq, res.mhPer)) + '회 = ' + esc(f2(res.monthlyMh)) + ' M/H</div>' +
       '<div>※ 반올림은 화면 표시에서만 소수점 2자리로 적용합니다.</div>';
 
     /* one-liner */
@@ -1662,7 +1691,7 @@
     if (state.startPoint.trim()) metaParts.push('시작점: ' + state.startPoint.trim());
     if (state.endPoint.trim()) metaParts.push('종료점: ' + state.endPoint.trim());
     metaParts.push('투입 ' + fmtNum(res.headcount) + '명');
-    metaParts.push('월 총 ' + fmtNum(res.freq) + '회');
+    metaParts.push('월 총 ' + fmtFactor(res.freq, res.mhPer) + '회');
     metaParts.push('Touch Time 기준(대기 제외)');
     $('resultMeta').textContent = metaParts.join(' · ');
 
@@ -1928,7 +1957,7 @@
     /* rework row */
     $('reworkMin').addEventListener('input', function () { state.reworkMin = this.value; renderResults(); });
     $('reworkProb').addEventListener('input', function () { state.reworkProb = this.value; renderResults(); });
-    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; });
+    $('reworkNote').addEventListener('input', function () { state.reworkNote = this.value; syncPresetActive(); });
 
     /* step list — inputs */
     $('stepList').addEventListener('input', function (e) {
