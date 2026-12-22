@@ -787,8 +787,7 @@
     <span class="pill-label">프리셋</span>
     <span class="pill-divider" aria-hidden="true"></span>
     <div class="pill-segments">
-      <button type="button" class="pill-chip is-active" data-preset="weekly">주간 보고서 예시</button>
-      <button type="button" class="pill-chip" data-preset="variable">물량 변동 업무 예시</button>
+      <button type="button" class="pill-chip is-active" data-preset="analysis">데이터 조회 및 분석 예시</button>
       <button type="button" class="pill-chip" data-preset="blank">빈 양식 시작</button>
     </div>
   </div>
@@ -806,12 +805,12 @@
           </div>
         </div>
 
-        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·시스템 연산·결재 대기 같은 대기 시간(Lead Time)은 제외하며, 기록 역추적법은 ‘대기(분)’ 입력으로 차감됩니다(포함하려면 0 입력).</p>
+        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·시스템 연산·결재 대기 같은 대기 시간(Lead Time)은 제외하며, 기록 역추적법은 ‘대기(분)’ 입력으로 차감됩니다(포함하려면 0 입력).<br><strong>데이터 분석 팁</strong> 정기 모니터링과 돌발 원인 분석은 성격이 달라 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 두 개로 나눠 보세요.</p>
 
         <div class="grid cols-2 stack-sm">
           <div class="field span-2">
             <label for="taskName">업무명</label>
-            <input id="taskName" type="text" placeholder="예: 주간 실적 보고서 작성" maxlength="80" autocomplete="off" />
+            <input id="taskName" type="text" placeholder="예: 데이터 조회 및 분석" maxlength="80" autocomplete="off" />
           </div>
           <div class="field">
             <label for="headcount">투입 인원 <span class="req" aria-hidden="true">*</span> <span class="hint">협업이면 인원 합산</span></label>
@@ -849,11 +848,11 @@
               </div>
               <div class="field">
                 <label for="startPoint">시작점</label>
-                <input id="startPoint" type="text" placeholder="예: 월요일 오전, 지난주 실적 데이터 추출 시작" maxlength="120" autocomplete="off" />
+                <input id="startPoint" type="text" placeholder="예: 분석 조건 확인·조회 시작" maxlength="120" autocomplete="off" />
               </div>
               <div class="field">
                 <label for="endPoint">종료점</label>
-                <input id="endPoint" type="text" placeholder="예: 팀장·팀원에게 보고서 공유 완료" maxlength="120" autocomplete="off" />
+                <input id="endPoint" type="text" placeholder="예: 핵심 이슈 요약·결과 공유 완료" maxlength="120" autocomplete="off" />
               </div>
             </div>
           </details>
@@ -944,7 +943,7 @@
             <span class="num">03</span>
             <div>
               <h2>M/H 자동 환산</h2>
-              <p class="result-task" id="resultTask">주간 실적 보고서 작성</p>
+              <p class="result-task" id="resultTask">데이터 조회 및 분석</p>
             </div>
           </div>
           <span class="live-pill"><span class="live-dot"></span>실시간</span>
@@ -952,20 +951,20 @@
 
         <div class="result-hero">
           <div class="result-label">1건당 총 소요 시간 <span class="hint">· 1회 실행 기준</span></div>
-          <div class="result-big"><span id="totalMin">140</span><span class="unit">분</span></div>
-          <div class="result-hours"><span id="totalHours">2.33</span> h</div>
+          <div class="result-big"><span id="totalMin">120</span><span class="unit">분</span></div>
+          <div class="result-hours"><span id="totalHours">2.00</span> h</div>
         </div>
 
         <div class="mh-grid">
           <div class="stat">
             <div class="stat-label">1건당 Man-Hour (M/H)</div>
-            <div class="stat-val"><span id="mhPerVal">2.33</span></div>
-            <div class="stat-sub" id="mhPerSub">2.33h × 1명</div>
+            <div class="stat-val"><span id="mhPerVal">2.00</span></div>
+            <div class="stat-sub" id="mhPerSub">2h × 1명</div>
           </div>
           <div class="stat accent">
             <div class="stat-label">월 총 Man-Hour (M/H)</div>
-            <div class="stat-val"><span id="monthlyMhVal">10.03</span></div>
-            <div class="stat-sub" id="monthlyMhSub">2.3333 M/H × 4.3회</div>
+            <div class="stat-val"><span id="monthlyMhVal">8.60</span></div>
+            <div class="stat-sub" id="monthlyMhSub">2 M/H × 4.3회</div>
           </div>
         </div>
 
@@ -976,15 +975,15 @@
             <div class="bar-seg rework" id="segRework"></div>
           </div>
           <ul class="legend">
-            <li><span class="dot-line"><span class="dot fixed"></span>고정</span><span class="legend-val" id="legendFixed">70분</span><span class="legend-pct" id="pctFixed">50%</span></li>
-            <li><span class="dot-line"><span class="dot variable"></span>변동</span><span class="legend-val" id="legendVariable">60분</span><span class="legend-pct" id="pctVariable">43%</span></li>
-            <li><span class="dot-line"><span class="dot rework"></span>기대 수정</span><span class="legend-val" id="legendRework">10분</span><span class="legend-pct" id="pctRework">7%</span></li>
+            <li><span class="dot-line"><span class="dot fixed"></span>고정</span><span class="legend-val" id="legendFixed">60분</span><span class="legend-pct" id="pctFixed">50%</span></li>
+            <li><span class="dot-line"><span class="dot variable"></span>변동</span><span class="legend-val" id="legendVariable">50분</span><span class="legend-pct" id="pctVariable">42%</span></li>
+            <li><span class="dot-line"><span class="dot rework"></span>기대 수정</span><span class="legend-val" id="legendRework">10분</span><span class="legend-pct" id="pctRework">8%</span></li>
           </ul>
         </div>
 
         <div class="formula-box">
           <div class="formula-label">수식 풀이</div>
-          <div class="formula" id="formula">고정 70분 + 변동 10분 × 6건 + 수정 10분 = 140분 (2.33h)</div>
+          <div class="formula" id="formula">고정 60분 + 변동 10분 × 5건 + 수정 10분 = 120분 (2.00h)</div>
           <div class="formula-notes" id="formulaNotes"></div>
         </div>
 
@@ -1010,9 +1009,9 @@
 <button type="button" class="mobile-bar" id="mobileBar" aria-label="M/H 자동 환산 결과로 이동">
   <span class="mb-main">
     <span class="mb-label">1건</span>
-    <span class="mb-total" id="mbTotal">140분</span>
-    <span class="mb-hours" id="mbHours">2.33h</span>
-    <span class="mb-monthly">월 <strong id="mbMonthly">10.03 M/H</strong></span>
+    <span class="mb-total" id="mbTotal">120분</span>
+    <span class="mb-hours" id="mbHours">2.00h</span>
+    <span class="mb-monthly">월 <strong id="mbMonthly">8.60 M/H</strong></span>
   </span>
   <span class="mb-go btn primary">결과 보기 ↓</span>
 </button>
@@ -1139,45 +1138,25 @@
     return s;
   }
 
-  function presetWeekly() {
+  function presetAnalysis() {
     return {
-      name: '주간 실적 보고서 작성',
+      name: '데이터 조회 및 분석',
       skill: '현 담당자 실측',
-      startPoint: '월요일 오전, 지난주 실적 데이터 추출 시작',
-      endPoint: '팀장·팀원에게 주간 보고서 공유 완료',
+      startPoint: '분석 조건 확인·조회 시작',
+      endPoint: '핵심 이슈 요약·결과 공유 완료',
       headcount: '1',
       cycle: 'week',
       perCycle: '1',
       monthlyRuns: '4.3',
       steps: [
-        blankStep({ category: 'prep', name: 'ERP 데이터 추출', type: 'fixed', method: 'direct', minutes: '15', note: '시스템 로딩 대기 제외' }),
-        blankStep({ category: 'main', name: '부서별 실적 검토·정제', type: 'variable', method: 'direct', minutes: '10', volume: '6', note: '부서 수에 비례' }),
-        blankStep({ category: 'main', name: '보고서 장표 작성', type: 'fixed', method: 'direct', minutes: '40', note: '기본 템플릿 활용' }),
-        blankStep({ category: 'wrap', name: '최종 검토 및 공유', type: 'fixed', method: 'direct', minutes: '15', note: '메일 발송 포함' })
+        blankStep({ category: 'prep', name: '조건 확인 및 원천 데이터 조회', type: 'fixed', method: 'direct', minutes: '15', note: '쿼리·로딩 대기 제외' }),
+        blankStep({ category: 'main', name: '데이터 정제 및 기본 지표 집계', type: 'fixed', method: 'direct', minutes: '25', note: '결측·이상치 필터링' }),
+        blankStep({ category: 'main', name: '항목·그룹별 추이 및 이상 분석', type: 'variable', method: 'direct', minutes: '10', volume: '5', note: '편차 크면 3점 추정' }),
+        blankStep({ category: 'wrap', name: '핵심 이슈 요약 및 결과 공유', type: 'fixed', method: 'direct', minutes: '20', note: '' })
       ],
       reworkMin: '20',
       reworkProb: '50',
-      reworkNote: '피드백 반영'
-    };
-  }
-
-  function presetVariable() {
-    return {
-      name: '월간 지출결의서 검토',
-      skill: '현 담당자 실측',
-      startPoint: '월 마감 후 지출결의서 목록이 확정된 시점',
-      endPoint: '전체 항목 검토 후 공유·마감 완료 시점',
-      headcount: '1',
-      cycle: 'month',
-      perCycle: '1',
-      monthlyRuns: '1',
-      steps: [
-        blankStep({ category: 'prep', name: '기본 세팅 및 공유', type: 'fixed', method: 'direct', minutes: '15', note: '양식·공유 채널 세팅' }),
-        blankStep({ category: 'main', name: '항목 1개 검토', type: 'variable', method: 'direct', minutes: '5', volume: '12', note: '항목 수에 비례' })
-      ],
-      reworkMin: '0',
-      reworkProb: '0',
-      reworkNote: '피드백 반영'
+      reworkNote: '추가 조건 재조회 및 보완'
     };
   }
 
@@ -1549,7 +1528,7 @@
     h.push('<button type="button" class="' + (!isVar ? 'on fixed' : '') + '" data-action="type" data-value="fixed" data-id="' + id + '" aria-pressed="' + (!isVar ? 'true' : 'false') + '">고정</button>');
     h.push('<button type="button" class="' + (isVar ? 'on variable' : '') + '" data-action="type" data-value="variable" data-id="' + id + '" aria-pressed="' + (isVar ? 'true' : 'false') + '">건당 변동</button>');
     h.push('</div>');
-    h.push('<input class="step-name-input" type="text" data-field="name" data-id="' + id + '" value="' + esc(s.name) + '" placeholder="단계 이름 (예: ERP 데이터 추출)" maxlength="60" aria-label="단계 이름" autocomplete="off" />');
+    h.push('<input class="step-name-input" type="text" data-field="name" data-id="' + id + '" value="' + esc(s.name) + '" placeholder="단계 이름 (예: 원천 데이터 조회)" maxlength="60" aria-label="단계 이름" autocomplete="off" />');
     h.push('<input class="note-input" type="text" data-field="note" data-id="' + id + '" value="' + esc(s.note) + '" placeholder="비고 (제외·변수)" maxlength="80" aria-label="비고" autocomplete="off" />');
     h.push('<button type="button" class="icon-btn" data-action="delete" data-id="' + id + '" aria-label="단계 삭제" title="단계 삭제">' + ICON_TRASH + '</button>');
     h.push('</div>');
@@ -1642,7 +1621,7 @@
 
   function fmtPct(p) {
     if (p <= 0) return '0%';
-    if (p < 10) return fmtNum(p, 1) + '%';
+    if (p < 1) return fmtNum(p, 1) + '%';
     return Math.round(p) + '%';
   }
 
@@ -1790,8 +1769,8 @@
   }
 
   /* Preset pills: keep .is-active on the chip whose preset matches the current inputs */
-  var PRESET_KEYS = ['weekly', 'variable', 'blank'];
-  var PRESET_BUILDERS = { weekly: presetWeekly, variable: presetVariable, blank: presetBlank };
+  var PRESET_KEYS = ['analysis', 'blank'];
+  var PRESET_BUILDERS = { analysis: presetAnalysis, blank: presetBlank };
 
   function stateSignature(st) {
     var s = normalizeState(st);
@@ -1953,7 +1932,7 @@
     var builder = PRESET_BUILDERS[key] || presetBlank;
     state = builder();
     renderAll();
-    showToast(key === 'weekly' ? '주간 보고서 예시를 불러왔습니다' : (key === 'variable' ? '물량 변동 업무 예시를 불러왔습니다' : '빈 양식으로 시작합니다'));
+    showToast(key === 'analysis' ? '데이터 조회 및 분석 예시를 불러왔습니다' : '빈 양식으로 시작합니다');
     try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
   }
 
@@ -2115,7 +2094,7 @@
      Boot
      ========================================================= */
   function boot() {
-    state = presetWeekly();
+    state = presetAnalysis();
     initTheme();
     bindEvents();
     initScrollTop();
@@ -2132,7 +2111,7 @@
     insertAt: function (idx) { return insertStepAt(idx); },
     activePreset: function () { return activePresetKey(); },
     syncPresetActive: function () { syncPresetActive(); },
-    presets: { weekly: presetWeekly, variable: presetVariable, blank: presetBlank }
+    presets: { analysis: presetAnalysis, blank: presetBlank }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
