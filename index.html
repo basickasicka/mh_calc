@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <title>업무 소요시간 · M/H 계산기</title>
-<meta name="description" content="사무직 업무의 소요시간과 Man-Hour(M/H)를 산정하는 계산기. 업무 경계 설정, 단계별 시간 산정표, 고정·변동 분리, 3점 추정, 기록 역추적, 반복 실측, 수정(Rework) 반영." />
+<meta name="description" content="업무를 단계별로 쪼개 입력하면, 대기 시간을 제외한 실제 투입 시간 기준으로 월 M/H와 한 줄 산정근거를 자동 계산합니다." />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff385c'/%3E%3Crect x='15' y='9' width='34' height='46' rx='6' fill='%23ffffff'/%3E%3Crect x='20' y='14' width='24' height='9' rx='2' fill='%23ff385c'/%3E%3Crect x='20' y='28' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3Crect x='34' y='28' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3Crect x='20' y='37' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3Crect x='34' y='37' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3Crect x='20' y='46' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3Crect x='34' y='46' width='10' height='6' rx='1.5' fill='%23ff385c'/%3E%3C/svg%3E" />
@@ -945,7 +945,7 @@
         </div>
 
         <div class="result-hero">
-          <div class="result-label">1회 총 소요 시간 <span class="hint">· 1회 실행 기준</span></div>
+          <div class="result-label">1회 총 소요 시간 <span class="hint">· 대기 제외</span></div>
           <div class="result-big"><span id="totalMin">120</span><span class="unit">분</span></div>
           <div class="result-hours"><span id="totalHours">2.00</span> h</div>
         </div>
