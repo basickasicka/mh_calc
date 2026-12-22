@@ -321,6 +321,15 @@
   input[readonly] { background-color: var(--calc-tint); border-color: var(--calc-border); color: var(--ink); cursor: default; }
   input[readonly]:hover, input[readonly]:focus { border-color: var(--calc-border); box-shadow: none; }
   input:disabled { background-color: var(--surface-2); color: var(--faint); cursor: not-allowed; }
+  .input-unit.is-warn input { border-color: var(--rework); }
+  .field-warn {
+    margin: 0; display: flex; align-items: flex-start; gap: 4px;
+    font-size: 11.5px; font-weight: 600; line-height: 1.45; color: var(--rework);
+    background-color: var(--warm-tint); border: 1px solid var(--warm-border);
+    border-radius: var(--r-sm); padding: 5px 8px; word-break: keep-all;
+  }
+  .field-warn::before { content: "⚠"; flex: none; }
+  .field-tip { margin: 0; font-size: 11.5px; color: var(--faint); line-height: 1.45; word-break: keep-all; }
 
   .grid { display: grid; gap: 12px; }
   .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -365,7 +374,109 @@
   .cell-legend .sw.warm::before { border-color: var(--warm-border); background-color: var(--warm-tint); }
   .cell-legend .sw.calc::before { border-color: var(--calc-border); background-color: var(--calc-tint); }
 
-  .step-list { display: flex; flex-direction: column; gap: 12px; }
+  /* collapsible calculation-method guide (qingdao tone: soft grey, small text) */
+  .method-guide {
+    border: 1px solid var(--border-soft); border-radius: var(--r-md);
+    background-color: var(--surface-2); padding: 0 12px; margin: 0 0 12px; min-width: 0;
+  }
+  .method-guide > summary {
+    cursor: pointer; list-style: none; padding: 9px 0;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--ink); word-break: keep-all;
+  }
+  .method-guide > summary::-webkit-details-marker { display: none; }
+  .method-guide > summary::after {
+    content: "\25BE"; margin-left: auto; color: var(--muted); font-size: 12px; line-height: 1;
+    transition: transform 0.15s ease;
+  }
+  .method-guide[open] > summary::after { transform: rotate(180deg); }
+  .method-guide[open] > summary { padding-bottom: 6px; }
+  .mg-list {
+    list-style: none; margin: 0; padding: 2px 0 12px;
+    display: grid; gap: 5px; font-size: 12px; color: var(--muted); line-height: 1.55;
+  }
+  .mg-list li { position: relative; padding-left: 11px; word-break: keep-all; }
+  .mg-list li::before {
+    content: ""; position: absolute; left: 0; top: 7px; width: 4px; height: 4px;
+    border-radius: 50%; background-color: var(--faint);
+  }
+  .mg-list strong { color: var(--ink); font-weight: 600; }
+  .mg-list em { font-style: normal; font-weight: 600; color: var(--ink-2); }
+
+  /* one-line hint for the selected calculation method inside a step card */
+  .method-hint {
+    margin: -1px 0 0; padding: 5px 9px; border-radius: var(--r-sm);
+    background-color: var(--surface-2); border: 1px solid var(--border-soft);
+    font-size: 11.5px; color: var(--muted); line-height: 1.45; word-break: keep-all;
+  }
+  .method-hint strong { color: var(--ink); font-weight: 600; }
+
+  .step-list { display: flex; flex-direction: column; gap: 0; }
+
+  /* =========================================================
+     Insert-between trigger — slim hairline + centered "+" chip
+     (coral #ff385c pill on hover / focus; always-visible chip on touch)
+     ========================================================= */
+  .step-inserter {
+    display: flex; align-items: center; gap: 10px;
+    height: 30px; padding: 0 2px;
+  }
+  .step-inserter.is-top { height: 32px; }
+  .ins-line {
+    flex: 1 1 auto; height: 1px; border-radius: 1px;
+    background-color: var(--border-soft);
+    transition: background-color 0.18s ease, opacity 0.18s ease;
+  }
+  .ins-btn {
+    flex: none; display: inline-flex; align-items: center; justify-content: center;
+    height: 24px; min-width: 40px; padding: 0 10px; border-radius: var(--r-full);
+    border: 1px solid var(--border-soft); background-color: var(--surface-2); color: var(--faint);
+    font-size: 12px; font-weight: 600; line-height: 1; cursor: pointer;
+    transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, transform 0.1s ease;
+  }
+  .ins-plus {
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; line-height: 1; transform: translateY(-1px);
+  }
+  .ins-label {
+    max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; margin-left: 0;
+    transition: max-width 0.2s ease, opacity 0.14s ease, margin-left 0.2s ease;
+  }
+  .step-inserter:hover .ins-line,
+  .step-inserter:focus-within .ins-line { background-color: var(--primary); opacity: 0.45; }
+  .step-inserter:hover .ins-btn,
+  .step-inserter:focus-within .ins-btn,
+  .ins-btn:focus-visible {
+    color: var(--primary); border-color: var(--primary); background-color: var(--primary-soft);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .step-inserter:hover .ins-label,
+  .step-inserter:focus-within .ins-label { max-width: 84px; opacity: 1; margin-left: 4px; }
+  .ins-btn:active { transform: scale(0.96); }
+
+  /* inserted-step highlight: ~1s soft coral pulse */
+  @keyframes stepInserted {
+    0%   { background-color: var(--primary-soft); box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.42); }
+    55%  { background-color: var(--primary-soft); box-shadow: 0 0 0 3px rgba(255, 56, 92, 0.20); }
+    100% { background-color: var(--bg); box-shadow: 0 0 0 3px rgba(255, 56, 92, 0); }
+  }
+  .step-card.just-inserted { animation: stepInserted 1s ease-out both; }
+
+  /* touch devices: no hover, so the chip stays visible with a comfortable tap area */
+  @media (hover: none), (pointer: coarse) {
+    .step-inserter, .step-inserter.is-top { height: 44px; gap: 8px; }
+    .ins-btn {
+      position: relative; height: 34px; min-width: 56px; padding: 0 14px;
+      color: var(--muted); border-color: var(--border); background-color: var(--bg);
+    }
+    .ins-btn::after { content: ""; position: absolute; inset: -5px -6px; }
+    .ins-plus { font-size: 18px; }
+    .ins-label { max-width: 0; opacity: 0; margin-left: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .step-card.just-inserted { animation: none; }
+    .ins-btn, .ins-line, .ins-label { transition: none; }
+  }
 
   .step-card, .rework-row {
     background-color: var(--bg); border: 1px solid var(--border); border-radius: var(--r-md);
@@ -697,7 +808,9 @@
           </div>
           <div class="field">
             <label for="headcount">투입 인원 <span class="req" aria-hidden="true">*</span> <span class="hint">협업이면 인원 합산</span></label>
-            <div class="input-unit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" aria-required="true" /><span>명</span></div>
+            <div class="input-unit" id="headcountUnit"><input id="headcount" type="number" inputmode="decimal" min="0" step="any" value="1" aria-required="true" /><span>명</span></div>
+            <p class="field-warn" id="headcountWarn" role="status" hidden>투입 인원이 0명이라 M/H가 0으로 계산됩니다</p>
+            <p class="field-tip">단계별 참여 인원이 다르면 업무를 분리해 입력하세요</p>
           </div>
           <div class="field">
             <label for="cycle">발생 주기 <span class="req" aria-hidden="true">*</span></label>
@@ -756,6 +869,16 @@
           <span class="sw calc">자동 계산 칸</span>
         </div>
 
+        <details class="method-guide" id="methodGuide">
+          <summary>산출 방식 가이드 (반복 실측 · 기록 역추적 · 3점 추정)</summary>
+          <ul class="mg-list">
+            <li><strong>직접 입력</strong> — 이미 소요 시간을 알고 있거나 단순 고정 업무일 때 분(min) 단위로 바로 입력</li>
+            <li><strong>반복 실측법 (가장 정확)</strong> — 3~5회 실제 시작·종료 시간을 측정해 쉼표로 입력. 편차가 적으면 <em>평균</em>, 돌발 변수가 잦으면 <em>중앙값(Median)</em> 선택</li>
+            <li><strong>기록 역추적법 (당장 계산할 때)</strong> — 파일 생성~수정 시각, 메일·메신저 송수신 간격, 시스템 로그 등 기존 흔적으로 시작·종료 시각 입력(대기 시간은 따로 차감)</li>
+            <li><strong>3점 추정법 (편차 크거나 처음 하는 업무)</strong> — 최단(O), 보통(M), 최장(P) 3개 값을 입력 → (O + 4M + P) ÷ 6 가중평균 자동 계산</li>
+          </ul>
+        </details>
+
         <div id="stepList" class="step-list"></div>
         <button type="button" class="btn add-step" id="addStepBtn">＋ 단계 추가</button>
 
@@ -787,6 +910,7 @@
             </div>
           </div>
           <p class="hint-line">수정이 발생할 확률(%) × 평균 수정 시간(분)을 기본 시간에 자동 합산합니다. 예: 20분 × 50% = 10분</p>
+          <p class="hint-line">건당 반복되는 수정은 각 단계 단위 시간에 포함하세요</p>
         </article>
 
         <!-- 합계 -->
@@ -931,12 +1055,12 @@
   }
   function h2(minutes) { return rnd(minutes / 60, 2).toFixed(2); }
   function f2(x) { return rnd(x, 2).toFixed(2); }
-  /* Explanatory breakdown number: shows 2 decimals unless that rounded value
-     multiplied by `mult` would visibly disagree with the final rounded result. */
+  /* Explanatory breakdown number: shows 2 decimals only when the rounded value
+     multiplied by `mult` displays the same 2-decimal product as the exact value. */
   function fmtFactor(x, mult) {
     var m = (mult === undefined || mult === null) ? 1 : mult;
     var r2 = rnd(x, 2);
-    if (Math.abs(r2 * m - x * m) < 0.05) return fmtNum(r2, 2);
+    if (fmtNum(r2 * m, 2) === fmtNum(x * m, 2)) return fmtNum(r2, 2);
     return fmtNum(rnd(x, 4), 4);
   }
 
@@ -955,18 +1079,29 @@
     return hh * 60 + mm;
   }
 
-  function parseSamples(s) {
-    if (!s) return [];
+  /* Sample parser: tokens are split on commas/spaces, only a trailing unit
+     (분 / min / m) is stripped, and anything that is not a strict positive number
+     (for example "10~15") is excluded and reported instead of being glued to 1015. */
+  function parseSamplesInfo(s) {
+    var out = { values: [], invalid: [] };
+    if (!s) return out;
     var parts = String(s).split(/[\s,;，]+/);
-    var out = [];
     for (var i = 0; i < parts.length; i++) {
-      if (!parts[i]) continue;
-      var cleaned = parts[i].replace(/[^\d.\-]/g, '');
-      if (!cleaned) continue;
-      var v = Number(cleaned);
-      if (isFinite(v) && v >= 0) out.push(v);
+      var tok = parts[i];
+      if (!tok) continue;
+      if (/^(분|min|m)$/i.test(tok)) continue; /* lone unit after a space, e.g. "10 분" */
+      var body = tok.replace(/(분|min|m)$/i, '');
+      if (/^\d+(\.\d+)?$/.test(body)) {
+        out.values.push(Number(body));
+      } else {
+        out.invalid.push(tok);
+      }
     }
     return out;
+  }
+
+  function parseSamples(s) {
+    return parseSamplesInfo(s).values;
   }
 
   /* =========================================================
@@ -1114,10 +1249,14 @@
     var method = step.method;
     var minutes = 0;
     var detail = '';
-    var warn = '';
+    var warns = [];
 
     if (method === 'repeat') {
-      var arr = parseSamples(step.samples);
+      var info = parseSamplesInfo(step.samples);
+      var arr = info.values;
+      if (info.invalid.length) {
+        warns.push('해석할 수 없는 값(' + info.invalid.join(', ') + ') 제외됨');
+      }
       if (!arr.length) {
         detail = '실측값(분)을 쉼표로 구분해 입력하세요';
       } else {
@@ -1135,8 +1274,8 @@
           minutes = val;
           detail = '평균: (' + arr.map(function (v) { return fmtNum(v); }).join(' + ') + ') ÷ ' + arr.length + ' = ' + fmtNum(val) + '분';
         }
-        if (arr.length < 2) warn = '실측 2회 이상을 권장합니다';
-        else if (arr.length < 3) warn = '3~5회 실측을 권장합니다';
+        if (arr.length < 2) warns.push('실측 2회 이상을 권장합니다');
+        else if (arr.length < 3) warns.push('3~5회 실측을 권장합니다');
       }
     } else if (method === 'trace') {
       var st = parseHM(step.startTime);
@@ -1157,7 +1296,10 @@
         } else {
           detail += ' → ' + fmtNum(minutes) + '분';
         }
-        if (excludeWait !== false && wait > raw) warn = '대기 시간이 총 경과 시간보다 큽니다';
+        if (crossed) {
+          warns.push('종료 시각이 시작보다 빠릅니다 (자정 넘김 ' + Math.floor(raw / 60) + '시간 ' + (raw % 60) + '분 처리됨)');
+        }
+        if (excludeWait !== false && wait > raw) warns.push('대기 시간이 총 경과 시간보다 큽니다');
       }
     } else if (method === 'pert') {
       var oRaw = (step.o === '' || step.o === null || step.o === undefined) ? null : nPos(step.o);
@@ -1171,7 +1313,10 @@
         var p0 = pRaw !== null ? pRaw : m0;
         minutes = (o0 + 4 * m0 + p0) / 6;
         detail = '(' + fmtNum(o0) + ' + 4×' + fmtNum(m0) + ' + ' + fmtNum(p0) + ') ÷ 6 = ' + fmtNum(minutes) + '분';
-        if (o0 > m0 || m0 > p0) warn = '최단 ≤ 보통 ≤ 최장 순서를 확인하세요';
+        if (oRaw === null || mRaw === null || pRaw === null) {
+          warns.push('최단·보통·최장 3개 값을 모두 입력해야 정확합니다');
+        }
+        if (o0 > m0 || m0 > p0) warns.push('최단 ≤ 보통 ≤ 최장 순서를 확인하세요');
       }
     } else {
       if (step.minutes === '' || step.minutes === null || step.minutes === undefined) {
@@ -1182,14 +1327,22 @@
       }
     }
 
-    return { minutes: minutes, detail: detail, warn: warn };
+    return { minutes: minutes, detail: detail, warn: warns.join(' · ') };
   }
 
   function computeAll(st) {
     /* Touch Time only: lead time is always excluded (trace method subtracts step.waitMin). */
     var excludeWait = true;
     var headcount = (st.headcount === '' || st.headcount === null || st.headcount === undefined) ? 1 : Math.max(0, n(st.headcount));
-    var freq = (st.monthlyRuns === '' || st.monthlyRuns === null || st.monthlyRuns === undefined) ? 0 : Math.max(0, n(st.monthlyRuns));
+    /* For preset cycles use the raw cycle fraction (e.g. 1/3, 1/12) × perCycle so the
+       2-decimal display string in monthlyRuns never distorts quarterly/yearly M/H. */
+    var cyclePreset = (st.cycle !== 'custom') ? CYCLE_PRESETS[st.cycle] : null;
+    var freq;
+    if (cyclePreset && cyclePreset.runs !== null && cyclePreset.runs !== undefined) {
+      freq = Math.max(0, nPos(st.perCycle)) * cyclePreset.runs;
+    } else {
+      freq = (st.monthlyRuns === '' || st.monthlyRuns === null || st.monthlyRuns === undefined) ? 0 : Math.max(0, n(st.monthlyRuns));
+    }
 
     var fixed = 0, variable = 0, variableTotal = 0;
     var cats = { prep: 0, main: 0, wrap: 0 };
@@ -1321,6 +1474,18 @@
     syncMonthlyFields();
   }
 
+  /* Short one-line guide shown right above the selected method's inputs. */
+  var METHOD_HINTS = {
+    direct: '<strong>직접 입력</strong> · 이미 아는 소요 시간을 분(min) 단위로 바로 입력',
+    repeat: '<strong>반복 실측법</strong> · 3~5회 측정값을 쉼표로 입력 → 편차가 적으면 평균, 변수가 잦으면 중앙값(Median)',
+    trace: '<strong>기록 역추적법</strong> · 시작~종료 시각에서 대기 시간(분)을 뺀 실제 투입 시간',
+    pert: '<strong>3점 추정</strong> · 최단(O)·보통(M)·최장(P) 가중평균 = (O + 4M + P) ÷ 6'
+  };
+
+  function methodHintHTML(method) {
+    return METHOD_HINTS[method] || METHOD_HINTS.direct;
+  }
+
   function stepRowHTML(s, i) {
     var id = s.id;
     var cat = CATS[s.category] ? s.category : 'main';
@@ -1346,6 +1511,7 @@
     h.push('<button type="button" class="icon-btn" data-action="delete" data-id="' + id + '" aria-label="단계 삭제" title="단계 삭제">' + ICON_TRASH + '</button>');
     h.push('</div>');
 
+    h.push('<p class="method-hint" data-method-hint>' + methodHintHTML(method) + '</p>');
     h.push('<div class="step-row-sub">');
     h.push('<div class="methods" role="group" aria-label="산출 방식">');
     var mKeys = ['direct', 'repeat', 'trace', 'pert'];
@@ -1392,6 +1558,22 @@
     return h.join('');
   }
 
+  /* Slim hairline + centered "+" trigger that inserts a step exactly at `insertAt`. */
+  function inserterHTML(insertAt, total) {
+    var label;
+    if (insertAt <= 0) label = '맨 위에 새 단계 추가';
+    else if (insertAt >= total) label = '마지막 단계 아래에 새 단계 추가';
+    else label = insertAt + '번째와 ' + (insertAt + 1) + '번째 단계 사이에 새 단계 추가';
+    return '<div class="step-inserter' + (insertAt <= 0 ? ' is-top' : '') + '">' +
+      '<span class="ins-line" aria-hidden="true"></span>' +
+      '<button type="button" class="ins-btn" data-insert-at="' + insertAt + '" aria-label="' + label + '" title="' + label + '">' +
+        '<span class="ins-plus" aria-hidden="true">+</span>' +
+        '<span class="ins-label" aria-hidden="true">단계 추가</span>' +
+      '</button>' +
+      '<span class="ins-line" aria-hidden="true"></span>' +
+      '</div>';
+  }
+
   function renderSteps() {
     var host = $('stepList');
     if (!state.steps.length) {
@@ -1399,8 +1581,20 @@
       return;
     }
     var html = [];
-    for (var i = 0; i < state.steps.length; i++) html.push(stepRowHTML(state.steps[i], i));
+    for (var i = 0; i < state.steps.length; i++) {
+      html.push(inserterHTML(i, state.steps.length));
+      html.push(stepRowHTML(state.steps[i], i));
+    }
     host.innerHTML = html.join('');
+  }
+
+  /* Category inherited by an inserted step: the step pushed down keeps the section
+     (if both neighbours share a category, that category; top insert -> first step). */
+  function inheritedCategory(insertAt) {
+    var below = state.steps[insertAt] || null;
+    var above = insertAt > 0 ? state.steps[insertAt - 1] : null;
+    var ref = below || above;
+    return ref && CATS[ref.category] ? ref.category : 'main';
   }
 
   function fmtPct(p) {
@@ -1412,6 +1606,13 @@
   function renderResults() {
     var res = computeAll(state);
     var taskLabel = state.name.trim() || '이름 없는 업무';
+
+    /* headcount 0 warning — only when there is positive time being converted */
+    var showHcWarn = res.headcount === 0 && res.total > 0;
+    var hcWarnEl = $('headcountWarn');
+    if (hcWarnEl) hcWarnEl.hidden = !showHcWarn;
+    var hcUnitEl = $('headcountUnit');
+    if (hcUnitEl) hcUnitEl.classList.toggle('is-warn', showHcWarn);
 
     $('resultTask').textContent = taskLabel;
     $('totalMin').textContent = fmtNum(res.total);
@@ -1659,6 +1860,31 @@
     }
   }
 
+  /* Insert a new step exactly at `insertAt` (0 = before the first step, length = append).
+     The new step inherits the neighbouring category, gets focus on its name input and a ~1s pulse. */
+  function insertStepAt(insertAt) {
+    var len = state.steps.length;
+    var idx = (typeof insertAt === 'number' && isFinite(insertAt)) ? Math.floor(insertAt) : len;
+    idx = clamp(idx, 0, len);
+    var cat = inheritedCategory(idx);
+    var s = blankStep({ category: cat, name: '', type: 'fixed', method: 'direct', minutes: '', note: '' });
+    state.steps.splice(idx, 0, s);
+    renderSteps();
+    renderResults();
+    var card = document.querySelector('[data-step-id="' + s.id + '"]');
+    if (card) {
+      card.classList.add('just-inserted');
+      var nameInput = card.querySelector('.step-name-input');
+      if (nameInput) { try { nameInput.focus({ preventScroll: false }); } catch (e) { nameInput.focus(); } }
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (err) { card.scrollIntoView(); }
+      setTimeout(function () {
+        var cur = document.querySelector('[data-step-id="' + s.id + '"]');
+        if (cur) cur.classList.remove('just-inserted');
+      }, 1100);
+    }
+    return s;
+  }
+
   function loadPreset(key) {
     var builder = PRESET_BUILDERS[key] || presetBlank;
     state = builder();
@@ -1729,6 +1955,11 @@
 
     /* step list — buttons */
     $('stepList').addEventListener('click', function (e) {
+      var insBtn = e.target.closest ? e.target.closest('[data-insert-at]') : null;
+      if (insBtn) {
+        insertStepAt(parseInt(insBtn.getAttribute('data-insert-at'), 10));
+        return;
+      }
       var btn = e.target.closest ? e.target.closest('[data-action]') : null;
       if (!btn) return;
       var action = btn.getAttribute('data-action');
@@ -1814,6 +2045,7 @@
     compute: function () { return computeAll(state); },
     computeStep: function (step) { return computeStep(normalizeStep(step), true); },
     buildOneLine: function () { return buildOneLine(computeAll(state)); },
+    insertAt: function (idx) { return insertStepAt(idx); },
     activePreset: function () { return activePresetKey(); },
     syncPresetActive: function () { syncPresetActive(); },
     presets: { weekly: presetWeekly, variable: presetVariable, blank: presetBlank }
