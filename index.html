@@ -61,7 +61,6 @@
     --calc-tint: #f2f2f2;
     --calc-border: #e6e6e6;
     --bar-track: #ebebeb;
-    --code-bg: #f7f7f7;
     --toast-bg: #222222;
     --toast-ink: #ffffff;
     --shadow-float: rgba(0, 0, 0, 0.02) 0 0 0 1px, rgba(0, 0, 0, 0.04) 0 2px 6px 0, rgba(0, 0, 0, 0.1) 0 4px 8px 0;
@@ -113,7 +112,6 @@
     --calc-tint: rgba(255, 255, 255, 0.05);
     --calc-border: rgba(255, 255, 255, 0.08);
     --bar-track: #2d2d2d;
-    --code-bg: #242424;
     --toast-bg: #f2f2f2;
     --toast-ink: #1c1c1c;
     --shadow-float: rgba(0, 0, 0, 0.45) 0 0 0 1px, rgba(0, 0, 0, 0.5) 0 4px 12px 0;
@@ -161,7 +159,6 @@
       --calc-tint: rgba(255, 255, 255, 0.05);
       --calc-border: rgba(255, 255, 255, 0.08);
       --bar-track: #2d2d2d;
-      --code-bg: #242424;
       --toast-bg: #f2f2f2;
       --toast-ink: #1c1c1c;
       --shadow-float: rgba(0, 0, 0, 0.45) 0 0 0 1px, rgba(0, 0, 0, 0.5) 0 4px 12px 0;
@@ -592,7 +589,6 @@
   .rework-row .hint-line { margin: 0; }
 
   .hint-line { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.55; word-break: keep-all; }
-  .mt-12 { margin-top: 12px; }
 
   .add-step {
     margin-top: 12px; width: 100%; height: 44px;
@@ -894,7 +890,7 @@
             <span class="step-no rework-no" aria-hidden="true">↻</span>
             <span class="rework-badge">수정</span>
             <strong class="rework-title">수정 (Rework) — 기대 수정 시간</strong>
-            <input type="text" class="note-input" id="reworkNote" placeholder="비고 (예: 피드백 반영)" maxlength="80" aria-label="수정 비고" autocomplete="off" />
+            <input type="text" class="note-input" id="reworkNote" placeholder="비고 (예: 추가 조건 재조회·보완)" maxlength="80" aria-label="수정 비고" autocomplete="off" />
           </div>
           <div class="step-row-sub">
             <div class="mf rework-mf">
@@ -924,7 +920,7 @@
         <div class="total-row" id="totalRow">
           <div class="total-label">
             <span>합계</span>
-            <small>1건 기준 · 고정 + 변동 × 단계별 물량 + 기대 수정</small>
+            <small>1회 기준 · 고정 + 변동 × 단계별 물량 + 기대 수정</small>
           </div>
           <div class="total-cells">
             <span class="total-pill cell-calc"><strong id="sumMin">0</strong>분</span>
@@ -950,14 +946,14 @@
         </div>
 
         <div class="result-hero">
-          <div class="result-label">1건당 총 소요 시간 <span class="hint">· 1회 실행 기준</span></div>
+          <div class="result-label">1회 총 소요 시간 <span class="hint">· 1회 실행 기준</span></div>
           <div class="result-big"><span id="totalMin">120</span><span class="unit">분</span></div>
           <div class="result-hours"><span id="totalHours">2.00</span> h</div>
         </div>
 
         <div class="mh-grid">
           <div class="stat">
-            <div class="stat-label">1건당 Man-Hour (M/H)</div>
+            <div class="stat-label">1회당 Man-Hour (M/H)</div>
             <div class="stat-val"><span id="mhPerVal">2.00</span></div>
             <div class="stat-sub" id="mhPerSub">2h × 1명</div>
           </div>
@@ -1008,7 +1004,7 @@
 
 <button type="button" class="mobile-bar" id="mobileBar" aria-label="M/H 자동 환산 결과로 이동">
   <span class="mb-main">
-    <span class="mb-label">1건</span>
+    <span class="mb-label">1회</span>
     <span class="mb-total" id="mbTotal">120분</span>
     <span class="mb-hours" id="mbHours">2.00h</span>
     <span class="mb-monthly">월 <strong id="mbMonthly">8.60 M/H</strong></span>
@@ -1027,7 +1023,6 @@
      ========================================================= */
   var STORAGE = { theme: 'ttc:v2:theme' };
   var CATS = { prep: '준비', main: '본 작업', wrap: '마무리' };
-  var TYPES = { fixed: '고정', variable: '건당 변동' };
   var METHODS = { direct: '직접 입력', repeat: '반복 실측법', trace: '기록 역추적법', pert: '3점 추정법' };
   var CYCLE_PRESETS = {
     day: { label: '매일 (월 20회 기준)', short: '매일', runs: 20 },
@@ -1070,17 +1065,6 @@
     if (fmtNum(r2 * m, 2) === fmtNum(x * m, 2)) return fmtNum(r2, 2);
     return fmtNum(rnd(x, 4), 4);
   }
-  /* Same rule as fmtFactor, but for a number followed by several multipliers
-     (e.g. hours × headcount = M/H, M/H × freq = monthly M/H): shorten to 2 decimals
-     only when EVERY displayed product still matches. */
-  function fmtFactorAll(x, mults) {
-    var r2 = rnd(x, 2);
-    for (var i = 0; i < mults.length; i++) {
-      var m = mults[i];
-      if (fmtNum(r2 * m, 2) !== fmtNum(x * m, 2)) return fmtNum(rnd(x, 4), 4);
-    }
-    return fmtNum(r2, 2);
-  }
 
   var uidSeq = 0;
   function uid() {
@@ -1116,10 +1100,6 @@
       }
     }
     return out;
-  }
-
-  function parseSamples(s) {
-    return parseSamplesInfo(s).values;
   }
 
   /* =========================================================
@@ -1431,11 +1411,17 @@
     }
     var body = parts.length ? parts.join(' + ') : '단계 없음';
 
-    /* Original cycle precedes the monthly total: e.g. "매주 1회·월 4.3회", "연간 1회·월 0.0833회" */
+    /* Original cycle precedes the monthly total: e.g. "매주 1회·월 4.3회", "연간 1회·월 0.0833회".
+       매월은 횟수와 월 횟수가 같으므로 "매월 N회"로 한 번만 표기한다. */
     var preset = (state.cycle !== 'custom') ? CYCLE_PRESETS[state.cycle] : null;
-    var cycleDesc = preset
-      ? (preset.short + ' ' + fmtNum(nPos(state.perCycle)) + '회·월 ' + fmtFactor(res.freq, res.mhPer) + '회')
-      : ('월 ' + fmtFactor(res.freq, res.mhPer) + '회');
+    var cycleDesc;
+    if (state.cycle === 'month') {
+      cycleDesc = '매월 ' + fmtNum(nPos(state.perCycle)) + '회';
+    } else if (preset) {
+      cycleDesc = preset.short + ' ' + fmtNum(nPos(state.perCycle)) + '회·월 ' + fmtFactor(res.freq, res.mhPer) + '회';
+    } else {
+      cycleDesc = '월 ' + fmtFactor(res.freq, res.mhPer) + '회';
+    }
 
     var tail;
     if (res.headcount === 1) {
@@ -1563,7 +1549,7 @@
       h.push('<div class="field mf-f"><label for="p-' + id + '">최장 (P)' + REQ + '</label><div class="input-unit"><input id="p-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="p" data-id="' + id + '" value="' + esc(s.p) + '" placeholder="분" aria-required="true" /><span>분</span></div></div>');
     }
     if (isVar) {
-      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (개수)' + REQ + '</label><div class="input-unit" data-vol-unit><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 6" aria-required="true" /><span>건</span></div></div>');
+      h.push('<div class="field mf-f mf-vol"><label for="vol-' + id + '">물량 (개수)' + REQ + '</label><div class="input-unit" data-vol-unit><input id="vol-' + id + '" type="number" inputmode="decimal" min="0" step="any" data-field="volume" data-id="' + id + '" value="' + esc(s.volume) + '" placeholder="예: 5" aria-required="true" /><span>건</span></div></div>');
     }
     h.push('</div>');
 
@@ -1679,7 +1665,7 @@
     /* formula */
     $('formula').textContent = formulaText(res);
     $('formulaNotes').innerHTML =
-      '<div>1건당 M/H = ' + esc(fmtFactor(res.hours, res.headcount)) + 'h × ' + esc(fmtNum(res.headcount)) + '명 = ' + esc(f2(res.mhPer)) + ' M/H</div>' +
+      '<div>1회당 M/H = ' + esc(fmtFactor(res.hours, res.headcount)) + 'h × ' + esc(fmtNum(res.headcount)) + '명 = ' + esc(f2(res.mhPer)) + ' M/H</div>' +
       '<div>월 총 M/H = ' + esc(fmtFactor(res.mhPer, res.freq)) + ' M/H × 월 총 ' + esc(fmtFactor(res.freq, res.mhPer)) + '회 = ' + esc(f2(res.monthlyMh)) + ' M/H</div>' +
       '<div>※ 반올림은 화면 표시에서만 소수점 2자리로 적용합니다.</div>';
 
@@ -1691,7 +1677,7 @@
       '<span class="cat-chip prep">준비 ' + esc(fmtNum(res.cats.prep)) + '분</span>' +
       '<span class="cat-chip main">본 작업 ' + esc(fmtNum(res.cats.main)) + '분</span>' +
       '<span class="cat-chip wrap">마무리 ' + esc(fmtNum(res.cats.wrap)) + '분</span>' +
-      '<span class="hint">· 1건 기준(기대 수정 제외) 합산</span>';
+      '<span class="hint">· 1회 기준(기대 수정 제외) 합산</span>';
 
     /* meta */
     var metaParts = [];
@@ -1929,6 +1915,10 @@
   }
 
   function loadPreset(key) {
+    /* Protect edits: ask before replacing edited content; switch immediately on an exact preset match. */
+    if (!activePresetKey()) {
+      if (!window.confirm('작성 중인 내용이 사라집니다. 선택한 프리셋을 불러올까요?')) return;
+    }
     var builder = PRESET_BUILDERS[key] || presetBlank;
     state = builder();
     renderAll();
