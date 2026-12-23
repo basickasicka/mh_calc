@@ -1288,7 +1288,7 @@
       perCycle: '1',
       monthlyRuns: '4.3',
       steps: [
-        blankStep({ category: 'prep', name: '조건 확인 및 원천 데이터 조회', type: 'fixed', method: 'direct', minutes: '15', note: '쿼리·로딩 대기 제외' }),
+        blankStep({ category: 'prep', name: '조건 확인 및 원천 데이터 조회', type: 'fixed', method: 'direct', minutes: '15', note: '장시간 쿼리 대기 제외' }),
         blankStep({ category: 'main', name: '데이터 정제 및 기본 지표 집계', type: 'fixed', method: 'direct', minutes: '25', note: '결측·이상치 필터링' }),
         blankStep({ category: 'main', name: '항목·그룹별 추이 및 이상 분석', type: 'variable', method: 'direct', minutes: '10', volume: '5', note: '편차 크면 3점 추정' }),
         blankStep({ category: 'wrap', name: '핵심 이슈 요약 및 결과 공유', type: 'fixed', method: 'direct', minutes: '20', note: '' })
