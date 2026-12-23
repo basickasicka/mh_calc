@@ -946,11 +946,11 @@
           <span class="num">01</span>
           <div>
             <h2>업무 기준 정의</h2>
-            <p>인원과 발생 주기로 월 환산 기준을 정하세요. 처리 물량(건수)은 02번 ‘건당 변동’ 단계에서 입력합니다.</p>
+            <p>인원과 발생 주기로 월 환산 기준을 정하세요. 처리 물량(건수)은 02번 ‘건당 비례’ 단계에서 입력합니다.</p>
           </div>
         </div>
 
-        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·장시간 쿼리 실행·결재 대기 같은 대기 시간은 제외하세요. (기록 역추적법은 ‘대기(분)’ 칸에서 차감)<br><strong>데이터 분석 팁</strong> · 정기 모니터링과 돌발 원인 분석은 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 변동 단계를 나눠 보세요.</p>
+        <p class="guide-line"><strong>실제 투입 시간(Touch Time) 기준</strong>으로 계산합니다. 타 부서 회신·장시간 쿼리 실행·결재 대기 같은 대기 시간은 제외하세요. (기록 역추적법은 ‘대기(분)’ 칸에서 차감)<br><strong>데이터 분석 팁</strong> · 정기 모니터링과 돌발 원인 분석은 업무를 분리해 입력하고, 난이도 편차가 큰 항목은 건당 비례 단계를 나눠 보세요.</p>
 
         <details class="method-guide" id="waitGuide">
           <summary>대기 시간 포함·제외 기준 보기</summary>
@@ -1021,7 +1021,7 @@
           <span class="num">02</span>
           <div>
             <h2>단계별 시간 산정표</h2>
-            <p>준비 → 본 작업 → 마무리 순으로 3~5개 단계로 쪼개고, 물량에 따라 달라지는 단계는 ‘건당 변동’을 선택해 단계 안에 물량(건수)을 입력하세요.</p>
+            <p>준비 → 본 작업 → 마무리 순으로 3~5개 단계로 쪼개고, 물량에 따라 달라지는 단계는 ‘건당 비례’를 선택해 단계 안에 물량(건수)을 입력하세요.</p>
           </div>
         </div>
 
@@ -1079,7 +1079,7 @@
         <div class="total-row" id="totalRow">
           <div class="total-label">
             <span>합계</span>
-            <small>1회 기준 · 고정 + 변동 × 단계별 물량 + 기대 수정</small>
+            <small>1회 기준 · 고정 + 비례 × 단계별 물량 + 기대 수정</small>
           </div>
           <div class="total-cells">
             <span class="total-pill cell-calc"><strong id="sumMin">0</strong>분</span>
@@ -1124,21 +1124,21 @@
         </div>
 
         <div class="bar-block">
-          <div class="bar" id="breakBar" role="img" aria-label="고정, 변동, 기대 수정 비중">
+          <div class="bar" id="breakBar" role="img" aria-label="고정, 비례, 기대 수정 비중">
             <div class="bar-seg fixed" id="segFixed"></div>
             <div class="bar-seg variable" id="segVariable"></div>
             <div class="bar-seg rework" id="segRework"></div>
           </div>
           <ul class="legend">
             <li><span class="dot-line"><span class="dot fixed"></span>고정</span><span class="legend-val" id="legendFixed">60분</span><span class="legend-pct" id="pctFixed">50%</span></li>
-            <li><span class="dot-line"><span class="dot variable"></span>변동</span><span class="legend-val" id="legendVariable">50분</span><span class="legend-pct" id="pctVariable">42%</span></li>
+            <li><span class="dot-line"><span class="dot variable"></span>비례</span><span class="legend-val" id="legendVariable">50분</span><span class="legend-pct" id="pctVariable">42%</span></li>
             <li><span class="dot-line"><span class="dot rework"></span>기대 수정</span><span class="legend-val" id="legendRework">10분</span><span class="legend-pct" id="pctRework">8%</span></li>
           </ul>
         </div>
 
         <div class="formula-box">
           <div class="formula-label">수식 풀이</div>
-          <div class="formula" id="formula">고정 60분 + 변동 10분 × 5건 + 수정 10분 = 120분 (2.00h)</div>
+          <div class="formula" id="formula">고정 60분 + 비례 10분 × 5건 + 수정 10분 = 120분 (2.00h)</div>
           <div class="formula-notes" id="formulaNotes"></div>
         </div>
 
@@ -1528,11 +1528,11 @@
   function formulaText(res) {
     var varText;
     if (!res.varSteps.length) {
-      varText = '변동 0분';
+      varText = '비례 0분';
     } else if (res.varSteps.length === 1) {
-      varText = '변동 ' + fmtNum(res.varSteps[0].minutes) + '분 × ' + fmtNum(res.varSteps[0].volume) + '건';
+      varText = '비례 ' + fmtNum(res.varSteps[0].minutes) + '분 × ' + fmtNum(res.varSteps[0].volume) + '건';
     } else {
-      varText = '변동 (' + res.varSteps.map(function (v) {
+      varText = '비례 (' + res.varSteps.map(function (v) {
         return fmtNum(v.minutes) + '분 × ' + fmtNum(v.volume) + '건';
       }).join(' + ') + ')';
     }
@@ -1671,7 +1671,7 @@
     h.push('</select>');
     h.push('<div class="seg type-seg" role="group" aria-label="유형">');
     h.push('<button type="button" class="' + (!isVar ? 'on fixed' : '') + '" data-action="type" data-value="fixed" data-id="' + id + '" aria-pressed="' + (!isVar ? 'true' : 'false') + '">고정</button>');
-    h.push('<button type="button" class="' + (isVar ? 'on variable' : '') + '" data-action="type" data-value="variable" data-id="' + id + '" aria-pressed="' + (isVar ? 'true' : 'false') + '">건당 변동</button>');
+    h.push('<button type="button" class="' + (isVar ? 'on variable' : '') + '" data-action="type" data-value="variable" data-id="' + id + '" aria-pressed="' + (isVar ? 'true' : 'false') + '">건당 비례</button>');
     h.push('</div>');
     h.push('<input class="step-name-input" type="text" data-field="name" data-id="' + id + '" value="' + esc(s.name) + '" placeholder="단계 이름 (예: 원천 데이터 조회)" maxlength="60" aria-label="단계 이름" autocomplete="off" />');
     h.push('<input class="note-input" type="text" data-field="note" data-id="' + id + '" value="' + esc(s.note) + '" placeholder="비고 (제외·변수)" maxlength="80" aria-label="비고" autocomplete="off" />');
@@ -1838,7 +1838,7 @@
     $('pctFixed').textContent = fmtPct(pFixed);
     $('pctVariable').textContent = fmtPct(pVar);
     $('pctRework').textContent = fmtPct(pRev);
-    $('breakBar').setAttribute('aria-label', '고정 ' + fmtPct(pFixed) + ', 변동 ' + fmtPct(pVar) + ', 기대 수정 ' + fmtPct(pRev) + ' 비중');
+    $('breakBar').setAttribute('aria-label', '고정 ' + fmtPct(pFixed) + ', 비례 ' + fmtPct(pVar) + ', 기대 수정 ' + fmtPct(pRev) + ' 비중');
 
     /* formula */
     $('formula').textContent = formulaText(res);
