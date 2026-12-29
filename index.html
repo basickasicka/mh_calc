@@ -222,6 +222,15 @@
     cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease;
   }
   .theme-btn:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
+  .top-nav-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .html-copy-btn {
+    flex: none; height: 38px; padding: 0 13px; border-radius: var(--r-full);
+    border: 1px solid var(--border); background-color: var(--bg); color: var(--ink);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12.5px; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .html-copy-btn:hover { background-color: var(--surface-2); border-color: var(--border-strong); }
 
   .page { max-width: 1280px; margin: 0 auto; padding: 22px 24px 64px; }
 
@@ -245,14 +254,6 @@
     min-height: 48px;
   }
   .presets-bar { margin: 0 0 20px; }
-  .privacy-badge {
-    flex: none; display: inline-flex; align-items: center; gap: 6px;
-    margin-left: auto; padding: 7px 13px 7px 11px;
-    border-radius: 999px; background-color: var(--wrap-soft); color: var(--wrap);
-    font-size: 12px; font-weight: 600; line-height: 1.35; letter-spacing: -0.01em;
-    word-break: keep-all;
-  }
-  .privacy-badge svg { flex: none; width: 14px; height: 14px; display: block; }
   .pill-label { flex: none; font-size: 13px; font-weight: 600; color: var(--ink); }
   .pill-divider { width: 1px; height: 18px; background-color: var(--border); margin: 0 2px; flex: none; }
   .pill-segments { display: flex; align-items: center; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
@@ -730,7 +731,7 @@
   .scroll-top-btn:hover { background-color: var(--surface-2); }
 
   .toast {
-    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px); z-index: 60;
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px); z-index: 120;
     padding: 9px 16px; border-radius: var(--r-full); background-color: var(--toast-bg); color: var(--toast-ink);
     font-size: 13px; font-weight: 500; box-shadow: var(--shadow-float);
     opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
@@ -753,11 +754,113 @@
   }
   .basis-note p { margin: 0; }
 
+  /* =========================================================
+     HTML source modal (password locked)
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px; background-color: rgba(0, 0, 0, 0.5);
+  }
+  .modal {
+    width: min(880px, 100%); max-height: min(88vh, 900px);
+    display: flex; flex-direction: column; overflow: hidden;
+    background-color: var(--bg); color: var(--ink);
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    box-shadow: var(--shadow-float); outline: none;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 15px 20px; border-bottom: 1px solid var(--border-soft); flex: none;
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.015em; color: var(--ink); }
+  .modal-close {
+    flex: none; width: 34px; height: 34px; border: 0; border-radius: var(--r-full);
+    background-color: transparent; color: var(--muted); font-size: 22px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  }
+  .modal-close:hover { background-color: var(--surface-2); color: var(--ink); }
+  .modal-body { padding: 18px 20px 20px; overflow: auto; display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+  .modal-desc { margin: 0 0 14px; font-size: 13.5px; color: var(--muted); line-height: 1.55; word-break: keep-all; }
+  .html-lock-row { display: flex; gap: 8px; align-items: center; }
+  .html-lock-row input { flex: 1 1 auto; min-width: 0; }
+  .html-lock-row .btn { flex: none; height: 44px; padding: 0 18px; }
+  .modal-error { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--danger); word-break: keep-all; }
+  #htmlUnlockView { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1 1 auto; }
+  .html-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .html-source {
+    width: 100%; min-height: 220px; height: min(56vh, 560px); resize: vertical;
+    padding: 12px; border: 1px solid var(--border); border-radius: var(--r-sm);
+    background-color: var(--surface-2); color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; tab-size: 2;
+  }
+  .html-local-note { margin: 0; font-size: 12px; color: var(--rework); line-height: 1.5; word-break: keep-all; }
+  body.modal-open { overflow: hidden; }
+
+  /* =========================================================
+     History card (saved calculations)
+     ========================================================= */
+  .oneliner-actions { display: flex; justify-content: flex-end; margin-top: 10px; }
+  #boundaryCard { scroll-margin-top: 72px; }
+  .history-card { margin-top: 24px; }
+  .history-card .card-head { flex-wrap: wrap; }
+  .history-head-main { flex: 1 1 200px; min-width: 0; }
+  .history-count {
+    display: inline-flex; align-items: center; margin-left: 4px; padding: 2px 9px;
+    border-radius: var(--r-full); background-color: var(--surface-2); color: var(--muted);
+    font-size: 11.5px; font-weight: 600; vertical-align: 2px; font-variant-numeric: tabular-nums;
+  }
+  .history-head-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; flex: none; }
+  .btn.danger { color: var(--danger); }
+  .btn.danger:hover { background-color: var(--danger-soft); border-color: var(--danger); }
+  .btn:disabled { opacity: 0.4; cursor: default; pointer-events: none; }
+  .history-empty {
+    margin: 0; padding: 22px 16px; text-align: center; color: var(--muted); font-size: 13.5px;
+    background-color: var(--surface-2); border: 1px dashed var(--border); border-radius: var(--r-md);
+    word-break: keep-all;
+  }
+  .history-list { display: flex; flex-direction: column; gap: 10px; }
+  .history-item {
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--primary);
+    border-radius: var(--r-md); background-color: var(--bg);
+  }
+  .history-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+  .history-name-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; min-width: 0; }
+  .history-name { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); word-break: break-word; }
+  .history-skill {
+    padding: 2px 8px; border-radius: var(--r-full); background-color: var(--surface-2);
+    font-size: 11.5px; font-weight: 600; color: var(--muted); word-break: break-word;
+  }
+  .history-time { font-size: 12px; color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .history-summary { font-size: 13.5px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.5; }
+  .history-breakdown { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .history-oneliner {
+    margin: 2px 0 0; padding: 8px 11px; border-left: 3px solid var(--primary); border-radius: var(--r-sm);
+    background-color: var(--surface-2); font-size: 12px; color: var(--ink-2); line-height: 1.55;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .history-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+
+  @media (max-width: 620px) {
+    .html-copy-btn { height: 36px; padding: 0 10px; font-size: 12px; }
+    .theme-btn { width: 36px; height: 36px; }
+    .modal-backdrop { padding: 10px; }
+    .modal { max-height: 92vh; border-radius: 16px; }
+    .modal-head { padding: 13px 16px; }
+    .modal-body { padding: 14px 16px 16px; }
+    .html-source { height: 50vh; min-height: 200px; font-size: 11.5px; }
+    .history-head-actions { margin-left: 0; width: 100%; }
+    .history-head-actions .btn { flex: 1 1 auto; }
+    .history-item { padding: 12px 13px; }
+  }
+
   @media (max-width: 1040px) {
     .presets-bar { flex-wrap: wrap; row-gap: 8px; padding: 8px 10px 8px 14px; border-radius: 22px; }
-    .privacy-badge {
-      flex: 1 1 100%; margin-left: 0; padding: 6px 12px;
-    }
     .layout { grid-template-columns: minmax(0, 1fr); }
     .result-col { position: static; }
     .scroll-top-btn { display: none; }
@@ -798,7 +901,6 @@
     .stat-val { font-size: 22px; }
     .pill-bar { padding: 4px 6px 4px 12px; }
     .presets-bar { padding: 6px 8px 8px 12px; }
-    .privacy-badge { font-size: 11.5px; }
   }
 
   /* =========================================================
@@ -869,20 +971,9 @@
 
     /* Non-print controls */
     .top-nav, .add-step, .step-inserter, .icon-btn, .step-actions,
-    .scroll-top-btn, .mobile-bar, .toast, #copyOneLineBtn,
+    .scroll-top-btn, .mobile-bar, .toast, #copyOneLineBtn, .oneliner-actions,
+    .presets-bar, #historyCard, .modal-backdrop,
     .methods, .seg, .mf-stat, .live-pill { display: none !important; }
-    /* Keep only the privacy badge from the presets bar, as a clean pill on paper */
-    .presets-bar {
-      display: flex !important; align-items: center; flex-wrap: nowrap !important;
-      margin: 0 0 12px !important; padding: 0 !important; min-height: 0 !important;
-      background: transparent !important; border: 0 !important; border-radius: 0 !important;
-      box-shadow: none !important;
-    }
-    .presets-bar > .pill-label, .presets-bar > .pill-divider, .presets-bar > .pill-segments { display: none !important; }
-    .privacy-badge {
-      flex: 0 1 auto !important; margin-left: 0 !important; padding: 5px 11px !important;
-      font-size: 11px !important; break-inside: avoid; page-break-inside: avoid;
-    }
     .method-guide > summary, .memo-acc > summary { display: none !important; }
     .method-guide:not([open]), .memo-acc:not([open]) { display: none !important; }
     .method-guide[open], .memo-acc[open] { padding: 0 12px; }
@@ -911,7 +1002,10 @@
 <header class="top-nav">
   <div class="top-nav-inner">
     <button type="button" class="brand-logo" id="brandReload" aria-label="처음으로 새로고침">M/H <span class="brand-num">계산기</span></button>
-    <button type="button" class="theme-btn" id="themeToggle" aria-label="테마 전환"></button>
+    <div class="top-nav-actions">
+      <button type="button" class="html-copy-btn" id="htmlCopyBtn" aria-haspopup="dialog" aria-controls="htmlModal">HTML 복사</button>
+      <button type="button" class="theme-btn" id="themeToggle" aria-label="테마 전환"></button>
+    </div>
   </div>
 </header>
 <main class="page">
@@ -931,10 +1025,6 @@
       <button type="button" class="pill-chip is-active" data-preset="analysis">데이터 조회 및 분석 예시</button>
       <button type="button" class="pill-chip" data-preset="blank">빈 양식 시작</button>
     </div>
-    <span class="privacy-badge">
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"></rect><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"></path></svg>
-      <span>입력한 내용은 브라우저 안에서만 계산되며, 외부로 전송되거나 저장되지 않습니다.</span>
-    </span>
   </div>
 
   <div class="layout">
@@ -1148,6 +1238,9 @@
             <button type="button" class="btn small" id="copyOneLineBtn">한 줄 복사</button>
           </div>
           <div class="oneliner-text" id="oneLiner"></div>
+          <div class="oneliner-actions">
+            <button type="button" class="btn small" id="saveHistoryBtn">히스토리에 저장</button>
+          </div>
         </div>
 
         <div class="cat-split" id="catSplit"></div>
@@ -1155,6 +1248,22 @@
       </section>
     </aside>
   </div>
+
+  <!-- 04 계산 히스토리 -->
+  <section class="card history-card" id="historyCard" aria-labelledby="historyTitle">
+    <div class="card-head">
+      <span class="num">04</span>
+      <div class="history-head-main">
+        <h2 id="historyTitle">계산 히스토리 <span class="history-count" id="historyCount">0건</span></h2>
+        <p>저장한 계산을 불러오거나 산정근거를 복사할 수 있습니다. 최근 50건까지 이 브라우저에 보관됩니다.</p>
+      </div>
+      <div class="history-head-actions">
+        <button type="button" class="btn small" id="historySaveCurrentBtn">현재 계산 저장</button>
+        <button type="button" class="btn small danger" id="historyClearBtn">전체 삭제</button>
+      </div>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </section>
 </main>
 
 <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="맨 위로">↑ 위로</button>
@@ -1169,16 +1278,63 @@
   <span class="mb-go btn primary">결과 보기 ↓</span>
 </button>
 
+<div class="modal-backdrop" id="htmlModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="htmlModalTitle" tabindex="-1">
+    <div class="modal-head">
+      <h2 id="htmlModalTitle">HTML 보기 &amp; 복사</h2>
+      <button type="button" class="modal-close" id="htmlModalClose" aria-label="닫기">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="htmlLockView">
+        <p class="modal-desc">비밀번호를 입력해야 HTML 소스를 보고 복사할 수 있습니다.</p>
+        <form id="htmlLockForm" novalidate autocomplete="off">
+          <div class="html-lock-row">
+            <input id="htmlLockInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호" aria-label="비밀번호" aria-describedby="htmlLockError" />
+            <button type="submit" class="btn primary">확인</button>
+          </div>
+        </form>
+        <p class="modal-error" id="htmlLockError" role="alert" hidden></p>
+      </div>
+      <div id="htmlUnlockView" hidden>
+        <div class="html-meta">
+          <span id="htmlMetaInfo"></span>
+          <button type="button" class="btn primary small" id="htmlSourceCopy">전체 복사</button>
+        </div>
+        <textarea id="htmlSourceText" class="html-source" readonly spellcheck="false" aria-label="index.html 소스"></textarea>
+        <p class="html-local-note" id="htmlLocalNote" hidden>로컬 파일 실행 중이라 초기 DOM 스냅샷을 표시했습니다.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function () {
   'use strict';
 
+  /* Initial DOM snapshot taken before boot() mutates the page. Used as the HTML viewer
+     source when fetch() is unavailable (e.g. opened from a local file://). */
+  var INITIAL_HTML_SNAPSHOT = (function () {
+    try {
+      var root = document.documentElement;
+      var themeAttr = root.getAttribute('data-theme');
+      if (themeAttr) root.removeAttribute('data-theme');
+      var html = '<!DOCTYPE html>\n' + root.outerHTML;
+      if (themeAttr) root.setAttribute('data-theme', themeAttr);
+      return html;
+    } catch (e) {
+      return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+    }
+  })();
+
   /* =========================================================
      Constants
      ========================================================= */
-  var STORAGE = { theme: 'ttc:v2:theme' };
+  var STORAGE = { theme: 'ttc:v2:theme', history: 'ttc:v2:history' };
+  var HISTORY_LIMIT = 50;
+  /* SHA-256 hex digest of the HTML viewer password (plain password is not stored in the file). */
+  var HTML_LOCK_SHA256 = '58bc5b2df18ca14a85d770f78757aff41555f6792317ed188395236a06b27ec7';
   var CATS = { prep: '준비', main: '본 작업', wrap: '마무리' };
   var METHODS = { direct: '직접 입력', repeat: '반복 실측법', trace: '기록 역추적법', pert: '3점 추정법' };
   var CYCLE_PRESETS = {
@@ -1548,11 +1704,12 @@
 
   /* Report-friendly one-liner: clean 2-decimal figures and no redundant "고정"/
      "× 1명" wording. The precise 4-decimal verification stays in the 수식 풀이 box. */
-  function buildOneLine(res) {
-    var name = state.name.trim() || '(이름 없는 업무)';
+  function buildOneLine(res, st) {
+    st = st || state;
+    var name = st.name.trim() || '(이름 없는 업무)';
     var parts = [];
-    for (var i = 0; i < state.steps.length; i++) {
-      var s = state.steps[i];
+    for (var i = 0; i < st.steps.length; i++) {
+      var s = st.steps[i];
       var r = res.stepResults[s.id];
       var hasName = s.name.trim().length > 0;
       if (!hasName && r.minutes <= 0) continue;
@@ -1565,19 +1722,19 @@
       }
     }
     if (res.prob > 0 && res.reworkMin > 0) {
-      var rwNote = (state.reworkNote || '').trim();
+      var rwNote = (st.reworkNote || '').trim();
       parts.push('수정' + (rwNote ? '·' + rwNote : '') + '(' + fmtNum(res.reworkMin) + '분×' + fmtNum(res.prob) + '%=' + fmtNum(res.rework) + '분)');
     }
     var body = parts.length ? parts.join(' + ') : '단계 없음';
 
     /* Original cycle precedes the monthly total: e.g. "매주 1회·월 4.3회", "연간 1회·월 0.0833회".
        매월은 횟수와 월 횟수가 같으므로 "매월 N회"로 한 번만 표기한다. */
-    var preset = (state.cycle !== 'custom') ? CYCLE_PRESETS[state.cycle] : null;
+    var preset = (st.cycle !== 'custom') ? CYCLE_PRESETS[st.cycle] : null;
     var cycleDesc;
-    if (state.cycle === 'month') {
-      cycleDesc = '매월 ' + fmtNum(nPos(state.perCycle)) + '회';
+    if (st.cycle === 'month') {
+      cycleDesc = '매월 ' + fmtNum(nPos(st.perCycle)) + '회';
     } else if (preset) {
-      cycleDesc = preset.short + ' ' + fmtNum(nPos(state.perCycle)) + '회·월 ' + fmtFactor(res.freq, res.mhPer) + '회';
+      cycleDesc = preset.short + ' ' + fmtNum(nPos(st.perCycle)) + '회·월 ' + fmtFactor(res.freq, res.mhPer) + '회';
     } else {
       cycleDesc = '월 ' + fmtFactor(res.freq, res.mhPer) + '회';
     }
@@ -2007,6 +2164,444 @@
   }
 
   /* =========================================================
+     SHA-256 (pure JS fallback for non-secure contexts / file://)
+     ========================================================= */
+  var SHA256_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function utf8Bytes(str) {
+    var out = [];
+    for (var i = 0; i < str.length; i++) {
+      var c = str.charCodeAt(i);
+      if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+        var c2 = str.charCodeAt(i + 1);
+        if (c2 >= 0xdc00 && c2 <= 0xdfff) {
+          c = ((c - 0xd800) << 10) + (c2 - 0xdc00) + 0x10000;
+          i++;
+        }
+      }
+      if (c < 0x80) out.push(c);
+      else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+      else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+      else out.push(0xf0 | (c >> 18), 0x80 | ((c >> 12) & 0x3f), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+    }
+    return out;
+  }
+  function rotr32(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function sha256Hex(str) {
+    var bytes = utf8Bytes(String(str));
+    var bitLen = bytes.length * 8;
+    var padded = bytes.slice();
+    padded.push(0x80);
+    while (padded.length % 64 !== 56) padded.push(0);
+    var hi = Math.floor(bitLen / 4294967296);
+    var lo = bitLen >>> 0;
+    padded.push((hi >>> 24) & 0xff, (hi >>> 16) & 0xff, (hi >>> 8) & 0xff, hi & 0xff);
+    padded.push((lo >>> 24) & 0xff, (lo >>> 16) & 0xff, (lo >>> 8) & 0xff, lo & 0xff);
+    var H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    var W = new Array(64);
+    for (var off = 0; off < padded.length; off += 64) {
+      var j;
+      for (j = 0; j < 16; j++) {
+        W[j] = ((padded[off + j * 4] << 24) | (padded[off + j * 4 + 1] << 16) | (padded[off + j * 4 + 2] << 8) | padded[off + j * 4 + 3]) >>> 0;
+      }
+      for (j = 16; j < 64; j++) {
+        var w15 = W[j - 15], w2 = W[j - 2];
+        var s0 = (rotr32(w15, 7) ^ rotr32(w15, 18) ^ (w15 >>> 3)) >>> 0;
+        var s1 = (rotr32(w2, 17) ^ rotr32(w2, 19) ^ (w2 >>> 10)) >>> 0;
+        W[j] = (W[j - 16] + s0 + W[j - 7] + s1) >>> 0;
+      }
+      var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for (j = 0; j < 64; j++) {
+        var S1 = (rotr32(e, 6) ^ rotr32(e, 11) ^ rotr32(e, 25)) >>> 0;
+        var ch = ((e & f) ^ (~e & g)) >>> 0;
+        var t1 = (h + S1 + ch + SHA256_K[j] + W[j]) >>> 0;
+        var S0 = (rotr32(a, 2) ^ rotr32(a, 13) ^ rotr32(a, 22)) >>> 0;
+        var maj = ((a & b) ^ (a & c) ^ (b & c)) >>> 0;
+        var t2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+      H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+    }
+    var out = '';
+    for (var k = 0; k < 8; k++) out += ('00000000' + H[k].toString(16)).slice(-8);
+    return out;
+  }
+  function digestHexAsync(value, done) {
+    var subtle = window.crypto && window.crypto.subtle;
+    var TE = (typeof TextEncoder !== 'undefined') ? TextEncoder : null;
+    if (subtle && TE) {
+      try {
+        subtle.digest('SHA-256', new TE().encode(String(value))).then(function (buf) {
+          var bytes = new Uint8Array(buf), hex = '';
+          for (var i = 0; i < bytes.length; i++) hex += ('0' + bytes[i].toString(16)).slice(-2);
+          done(hex);
+        }, function () { done(sha256Hex(value)); });
+        return;
+      } catch (e) {}
+    }
+    done(sha256Hex(value));
+  }
+
+  /* =========================================================
+     HTML source viewer (password locked)
+     ========================================================= */
+  var htmlSourceToken = 0;
+  var htmlReturnFocus = null;
+  var htmlUnlocked = false;
+
+  function byteLength(s) {
+    try { if (typeof TextEncoder !== 'undefined') return new TextEncoder().encode(s).length; } catch (e) {}
+    try { return new Blob([s]).size; } catch (e2) {}
+    return s.length;
+  }
+  function countLines(s) {
+    var body = s.charAt(s.length - 1) === '\n' ? s.slice(0, -1) : s;
+    return body ? body.split('\n').length : 0;
+  }
+  function fetchHtmlSource(done) {
+    var proto = location.protocol;
+    var settled = false;
+    function finish(src) { if (!settled) { settled = true; done(src); } }
+    if ((proto === 'http:' || proto === 'https:') && typeof fetch === 'function') {
+      var urls = [];
+      try { urls.push(new URL('./index.html', location.href).href); } catch (e) {}
+      var clean = location.href.split('#')[0].split('?')[0];
+      if (clean && urls.indexOf(clean) === -1) urls.push(clean);
+      var i = 0;
+      var tryNext = function () {
+        if (i >= urls.length) { finish({ text: INITIAL_HTML_SNAPSHOT, snapshot: true }); return; }
+        var url = urls[i++];
+        fetch(url, { cache: 'no-store' }).then(function (res) {
+          if (!res.ok) throw new Error('bad status');
+          return res.text();
+        }).then(function (text) {
+          if (!text || !/<html[\s>]/i.test(text)) { tryNext(); return; }
+          finish({ text: text, snapshot: false });
+        }).catch(function () { tryNext(); });
+      };
+      tryNext();
+      return;
+    }
+    finish({ text: INITIAL_HTML_SNAPSHOT, snapshot: true });
+  }
+  function resetHtmlViewer() {
+    htmlUnlocked = false;
+    htmlSourceToken += 1;
+    var input = $('htmlLockInput');
+    if (input) input.value = '';
+    var err = $('htmlLockError');
+    if (err) { err.hidden = true; err.textContent = ''; }
+    $('htmlLockView').hidden = false;
+    $('htmlUnlockView').hidden = true;
+    $('htmlSourceText').value = '';
+    $('htmlMetaInfo').textContent = '';
+    $('htmlLocalNote').hidden = true;
+    $('htmlSourceCopy').disabled = false;
+    $('htmlSourceCopy').textContent = '전체 복사';
+  }
+  function openHtmlModal() {
+    htmlReturnFocus = document.activeElement;
+    resetHtmlViewer();
+    $('htmlModal').hidden = false;
+    document.body.classList.add('modal-open');
+    try { $('htmlLockInput').focus(); } catch (e) {}
+  }
+  function closeHtmlModal() {
+    if ($('htmlModal').hidden) return;
+    $('htmlModal').hidden = true;
+    document.body.classList.remove('modal-open');
+    resetHtmlViewer();
+    var target = htmlReturnFocus;
+    htmlReturnFocus = null;
+    if (target && typeof target.focus === 'function') {
+      try { target.focus(); } catch (e) {}
+    } else {
+      try { $('htmlCopyBtn').focus(); } catch (e2) {}
+    }
+  }
+  function showHtmlSource(src) {
+    $('htmlSourceText').value = src.text;
+    var lines = countLines(src.text);
+    var kb = (byteLength(src.text) / 1024).toFixed(1);
+    $('htmlMetaInfo').textContent = 'index.html · ' + String(lines).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '줄 · ' + kb + ' KB';
+    $('htmlLocalNote').hidden = !src.snapshot;
+    $('htmlSourceCopy').disabled = false;
+  }
+  function unlockHtmlViewer() {
+    htmlUnlocked = true;
+    var token = ++htmlSourceToken;
+    $('htmlLockView').hidden = true;
+    $('htmlUnlockView').hidden = false;
+    $('htmlMetaInfo').textContent = 'index.html 불러오는 중…';
+    $('htmlLocalNote').hidden = true;
+    $('htmlSourceCopy').disabled = true;
+    fetchHtmlSource(function (src) {
+      if (!htmlUnlocked || token !== htmlSourceToken || $('htmlModal').hidden) return;
+      showHtmlSource(src);
+    });
+  }
+  function submitHtmlPassword() {
+    var input = $('htmlLockInput');
+    var err = $('htmlLockError');
+    err.hidden = true;
+    err.textContent = '';
+    digestHexAsync(input.value, function (hex) {
+      if (hex === HTML_LOCK_SHA256) {
+        unlockHtmlViewer();
+      } else {
+        err.textContent = '비밀번호가 올바르지 않습니다.';
+        err.hidden = false;
+        try { input.focus(); input.select(); } catch (e) {}
+      }
+    });
+  }
+  function initHtmlModal() {
+    var modal = $('htmlModal');
+    if (!modal) return;
+    $('htmlCopyBtn').addEventListener('click', openHtmlModal);
+    $('htmlModalClose').addEventListener('click', closeHtmlModal);
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeHtmlModal(); });
+    $('htmlLockForm').addEventListener('submit', function (e) { e.preventDefault(); submitHtmlPassword(); });
+    $('htmlSourceCopy').addEventListener('click', function () {
+      var btn = this;
+      var text = $('htmlSourceText').value;
+      if (!text) return;
+      copyText(text, function () {
+        showToast('HTML 소스를 복사했습니다');
+        btn.textContent = '복사했어요!';
+        setTimeout(function () { btn.textContent = '전체 복사'; }, 1800);
+      }, function () {
+        showToast('복사에 실패했습니다. 소스 영역을 직접 선택해 복사해 주세요.');
+        try { $('htmlSourceText').focus(); $('htmlSourceText').select(); } catch (e) {}
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (modal.hidden) return;
+      if (e.key === 'Escape' || e.keyCode === 27) { e.preventDefault(); closeHtmlModal(); return; }
+      if (e.key === 'Tab' || e.keyCode === 9) {
+        var els = modal.querySelectorAll('button, input, textarea, [href], select');
+        var visible = [];
+        for (var i = 0; i < els.length; i++) {
+          if (!els[i].disabled && els[i].getClientRects().length > 0) visible.push(els[i]);
+        }
+        if (!visible.length) return;
+        var first = visible[0], last = visible[visible.length - 1];
+        var active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || !modal.contains(active)) { e.preventDefault(); last.focus(); }
+        } else if (active === last || !modal.contains(active)) {
+          e.preventDefault(); first.focus();
+        }
+      }
+    });
+  }
+
+  /* =========================================================
+     Calculation history (localStorage)
+     ========================================================= */
+  var historyItems = [];
+
+  function newHistoryId() {
+    return 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  function fmtSavedAt(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function makeHistorySummary(st) {
+    var res = computeAll(st);
+    return {
+      name: st.name.trim() || '이름 없는 업무',
+      skill: st.skill.trim(),
+      totalMin: fmtNum(res.total),
+      hours: f2(res.hours),
+      mhPer: f2(res.mhPer),
+      monthlyMh: f2(res.monthlyMh),
+      fixed: fmtNum(res.fixed),
+      variable: fmtNum(res.variableTotal),
+      rework: fmtNum(res.rework),
+      oneLine: buildOneLine(res, st)
+    };
+  }
+  function isSummaryUsable(sm) {
+    return !!sm && typeof sm === 'object' &&
+      typeof sm.name === 'string' && typeof sm.skill === 'string' &&
+      typeof sm.totalMin === 'string' && typeof sm.hours === 'string' && typeof sm.mhPer === 'string' &&
+      typeof sm.monthlyMh === 'string' && typeof sm.fixed === 'string' && typeof sm.variable === 'string' &&
+      typeof sm.rework === 'string' && typeof sm.oneLine === 'string';
+  }
+  function readHistory() {
+    var out = [];
+    try {
+      var raw = localStorage.getItem(STORAGE.history);
+      if (!raw) return out;
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return out;
+      for (var i = 0; i < arr.length && out.length < HISTORY_LIMIT; i++) {
+        var it = arr[i];
+        if (!it || typeof it !== 'object' || !it.state || typeof it.state !== 'object') continue;
+        var st = normalizeState(it.state);
+        out.push({
+          id: typeof it.id === 'string' && it.id ? it.id : newHistoryId(),
+          savedAt: typeof it.savedAt === 'string' ? it.savedAt : '',
+          state: st,
+          summary: isSummaryUsable(it.summary) ? it.summary : makeHistorySummary(st)
+        });
+      }
+    } catch (e) {}
+    return out;
+  }
+  function writeHistory() {
+    try {
+      localStorage.setItem(STORAGE.history, JSON.stringify(historyItems));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  function renderHistory() {
+    var countEl = $('historyCount');
+    var listEl = $('historyList');
+    var clearBtn = $('historyClearBtn');
+    if (!countEl || !listEl) return;
+    countEl.textContent = historyItems.length + '건';
+    if (clearBtn) clearBtn.disabled = historyItems.length === 0;
+    if (!historyItems.length) {
+      listEl.innerHTML = '<p class="history-empty">저장된 계산이 없습니다. 03 결과 카드에서 ‘히스토리에 저장’을 눌러 보세요.</p>';
+      return;
+    }
+    var h = [];
+    for (var i = 0; i < historyItems.length; i++) {
+      var it = historyItems[i];
+      var sm = it.summary;
+      var idAttr = esc(it.id);
+      h.push('<article class="history-item">');
+      h.push('<div class="history-item-top">');
+      h.push('<div class="history-name-wrap"><h3 class="history-name">' + esc(sm.name || '이름 없는 업무') + '</h3>');
+      if (sm.skill) h.push('<span class="history-skill">측정 기준 · ' + esc(sm.skill) + '</span>');
+      h.push('</div>');
+      h.push('<time class="history-time"' + (it.savedAt ? ' datetime="' + esc(it.savedAt) + '"' : '') + '>' + esc(fmtSavedAt(it.savedAt)) + '</time>');
+      h.push('</div>');
+      h.push('<div class="history-summary">1회 ' + esc(sm.totalMin) + '분 (' + esc(sm.hours) + 'h) · ' + esc(sm.mhPer) + ' M/H · 월 ' + esc(sm.monthlyMh) + ' M/H</div>');
+      h.push('<div class="history-breakdown">고정 ' + esc(sm.fixed) + '분 · 비례 ' + esc(sm.variable) + '분 · 기대 수정 ' + esc(sm.rework) + '분</div>');
+      h.push('<p class="history-oneliner">' + esc(sm.oneLine) + '</p>');
+      h.push('<div class="history-actions">' +
+        '<button type="button" class="btn small" data-h-action="load" data-h-id="' + idAttr + '">불러오기</button>' +
+        '<button type="button" class="btn small" data-h-action="copy" data-h-id="' + idAttr + '">근거 복사</button>' +
+        '<button type="button" class="btn small danger" data-h-action="delete" data-h-id="' + idAttr + '">삭제</button>' +
+        '</div>');
+      h.push('</article>');
+    }
+    listEl.innerHTML = h.join('');
+  }
+  function saveCurrentToHistory() {
+    var snapshot = JSON.parse(JSON.stringify(state));
+    var normalized = normalizeState(snapshot);
+    var item = {
+      id: newHistoryId(),
+      savedAt: new Date().toISOString(),
+      state: normalized,
+      summary: makeHistorySummary(normalized)
+    };
+    var next = [item].concat(historyItems);
+    if (next.length > HISTORY_LIMIT) next = next.slice(0, HISTORY_LIMIT);
+    var prev = historyItems;
+    historyItems = next;
+    if (!writeHistory()) {
+      historyItems = prev;
+      showToast('브라우저 저장 공간을 사용할 수 없어 히스토리를 저장하지 못했습니다');
+      return false;
+    }
+    renderHistory();
+    showToast('히스토리에 저장했습니다');
+    return true;
+  }
+  function findHistoryIndex(id) {
+    for (var i = 0; i < historyItems.length; i++) if (historyItems[i].id === id) return i;
+    return -1;
+  }
+  function loadHistoryItem(item) {
+    var target = normalizeState(JSON.parse(JSON.stringify(item.state)));
+    var sameAsCurrent = stateSignature(target) === stateSignature(state);
+    if (!sameAsCurrent && !activePresetKey()) {
+      if (!window.confirm('현재 작성 중인 내용이 사라지고 저장된 계산으로 바뀝니다. 불러올까요?')) return;
+    }
+    state = target;
+    renderAll();
+    var memo = $('memoAcc');
+    if (memo && (state.skill.trim() || state.startPoint.trim() || state.endPoint.trim())) memo.open = true;
+    showToast('저장된 계산을 불러왔습니다');
+    try { $('boundaryCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    catch (e) { window.scrollTo(0, 0); }
+  }
+  function deleteHistoryItem(index) {
+    var prev = historyItems.slice();
+    historyItems.splice(index, 1);
+    if (!writeHistory()) {
+      historyItems = prev;
+      showToast('히스토리를 삭제하지 못했습니다');
+      renderHistory();
+      return;
+    }
+    renderHistory();
+    showToast('히스토리에서 삭제했습니다');
+  }
+  function clearHistory() {
+    if (!historyItems.length) return;
+    if (!window.confirm('저장된 계산 히스토리 ' + historyItems.length + '건을 모두 삭제할까요?')) return;
+    var prev = historyItems;
+    historyItems = [];
+    if (!writeHistory()) {
+      historyItems = prev;
+      showToast('히스토리를 삭제하지 못했습니다');
+      return;
+    }
+    renderHistory();
+    showToast('히스토리를 모두 삭제했습니다');
+  }
+  function copyHistoryBasis(item, btn) {
+    var txt = (item.summary && item.summary.oneLine) ? item.summary.oneLine : makeHistorySummary(normalizeState(item.state)).oneLine;
+    copyText(txt, function () {
+      showToast('산정근거를 복사했습니다!');
+      if (btn) {
+        btn.textContent = '복사됨!';
+        setTimeout(function () { btn.textContent = '근거 복사'; }, 1600);
+      }
+    }, function () {
+      showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.');
+    });
+  }
+  function initHistory() {
+    historyItems = readHistory();
+    renderHistory();
+    var list = $('historyList');
+    if (list) {
+      list.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('[data-h-action]') : null;
+        if (!btn) return;
+        var action = btn.getAttribute('data-h-action');
+        var id = btn.getAttribute('data-h-id');
+        var idx = findHistoryIndex(id);
+        if (idx < 0) return;
+        if (action === 'load') loadHistoryItem(historyItems[idx]);
+        else if (action === 'copy') copyHistoryBasis(historyItems[idx], btn);
+        else if (action === 'delete') deleteHistoryItem(idx);
+      });
+    }
+  }
+
+  /* =========================================================
      Theme
      ========================================================= */
   function effectiveTheme() {
@@ -2259,6 +2854,19 @@
       }, function () { showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.'); });
     });
 
+    /* save current calculation to history */
+    $('saveHistoryBtn').addEventListener('click', function () {
+      var btn = this;
+      if (saveCurrentToHistory()) {
+        btn.textContent = '저장됨!';
+        setTimeout(function () { btn.textContent = '히스토리에 저장'; }, 1600);
+      }
+    });
+
+    /* history header actions */
+    $('historySaveCurrentBtn').addEventListener('click', function () { saveCurrentToHistory(); });
+    $('historyClearBtn').addEventListener('click', clearHistory);
+
 
     /* mobile summary bar */
     $('mobileBar').addEventListener('click', function () {
@@ -2287,6 +2895,8 @@
     initTheme();
     bindEvents();
     initScrollTop();
+    initHtmlModal();
+    initHistory();
     renderAll();
   }
 
